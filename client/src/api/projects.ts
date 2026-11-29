@@ -71,3 +71,9 @@ export const APP_POLL_INTERVAL_MS = 5000;
 export function isDeploying(status: string): boolean {
     return status === 'deploying' || status === 'pending';
 }
+
+// Projects in these statuses are still being set up by IBM, so the dashboard keeps checking on them.
+// Matches PROJECT_PENDING_STATUSES in backend/routers/projects.py, where the backend asks IBM for fresh data.
+export function isProjectPending(status: string): boolean {
+    return status === 'creating' || status === 'preparing' || status === 'pending';
+}

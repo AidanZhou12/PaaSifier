@@ -74,6 +74,8 @@
 }
 
 .project-page > .project {
+  /* Lets .project-status be placed in the box's corner */
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 100px;
@@ -444,4 +446,14 @@ main:has(> .create-app-form) {
 
 .app-status-deploying {
   color: #1565c0;   /* blue, for deploying and pending */
+}
+
+/* Project status in the top-left corner of each project box on the dashboard */
+.project-page > .project .project-status {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  color: #6b6375;
+  font: 400 12px/1.2 var(--sans);
+  letter-spacing: normal;
 }

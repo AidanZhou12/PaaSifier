@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router'
 import './pages.css'
 import { useEffect, useRef, useState } from 'react'
 import { getCurrentUser, logout, type UserResponse, ApiError } from '../api/users'
-import { createProject, getProjects, type ProjectResponse } from '../api/projects'
+import { APP_POLL_INTERVAL_MS, createProject, getProjects, isProjectPending, type ProjectResponse } from '../api/projects'
 
 function Dashboard() {
     const [user, setUser] = useState<UserResponse | null>(null);
@@ -15,6 +15,9 @@ function Dashboard() {
     const navigate = useNavigate();
     // Points at the <dialog> element so the button can open it
     const createDialogRef = useRef<HTMLDialogElement>(null);
+    // Goes up whenever the list is changed locally (e.g. a project is created). A status check that
+    // started before such a change is ignored, so its older list can't remove the new project.
+    const listVersion = useRef(0);
 
     useEffect(() => {
         getCurrentUser()
@@ -30,6 +33,38 @@ function Dashboard() {
             .then(setProjects)
             .catch((err) => setError(err instanceof ApiError ? err.message : 'Something went wrong'));
     }, []);
+
+    // A new project starts as creating (then preparing/pending) while IBM sets it up
+    const waitingOnProject = projects.some((project) => isProjectPending(project.status));
+
+    // While any project is still being set up, fetch the list again every few seconds (the backend
+    // asks IBM about those projects) so its status updates without a page refresh. Stops on its own
+    // once every project is settled. Same approach as the app table in project.tsx.
+    useEffect(() => {
+        if (!waitingOnProject) {
+            return;
+        }
+        let stopped = false;
+        let timer: ReturnType<typeof setTimeout>;
+        // setTimeout after each response (instead of setInterval) so requests never overlap
+        const scheduleNext = () => {
+            timer = setTimeout(async () => {
+                const versionAtStart = listVersion.current;
+                try {
+                    const latest = await getProjects();
+                    if (!stopped && listVersion.current === versionAtStart) setProjects(latest);
+                } catch {
+                    // A failed check keeps the list on screen; the next check tries again
+                }
+                if (!stopped) scheduleNext();
+            }, APP_POLL_INTERVAL_MS);
+        };
+        scheduleNext();
+        return () => {
+            stopped = true;
+            clearTimeout(timer);
+        };
+    }, [waitingOnProject]);
 
     if (!user) {
         return null;
@@ -47,6 +82,8 @@ function Dashboard() {
             <section className="project-page">
                 {projects.map((project) => 
                 <button className="project" onClick={() => navigate(`/project/${project.id}`)} key={project.id}>
+                    {/* Shown in the box's top-left corner */}
+                    <span className="project-status">{project.status}</span>
                     <h2>{project.name}</h2>
                 </button>)}
                 <button className="project create-project" type="button" onClick={() => {
@@ -82,6 +119,7 @@ function Dashboard() {
                         setLoading(true);
                         try {
                             const proj = await createProject(newProjectName);
+                            listVersion.current += 1;
                             setProjects((current) => [proj, ...current]);
                             setNewProjectName('');
                             createDialogRef.current?.close();
