@@ -1,6 +1,6 @@
 # PaaSifier
 
-## Give me and image reference and I will give you a link
+## Give me an image reference and I will give you a link
 
 This platform turns container image reference and turns them into live apps running on IBM Cloud Code Engine
 
