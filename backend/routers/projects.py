@@ -15,6 +15,10 @@ import os
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
+# Statuses where IBM hasn't finished setting up a project yet, so the saved status may be out of date.
+# Matches isProjectPending() in client/src/api/projects.ts.
+PROJECT_PENDING_STATUSES = ("creating", "preparing", "pending")
+
 @router.post("/create", response_model=ProjectResponse, status_code=status.HTTP_201_CREATED)
 def create_project(
     proj: ProjectCreate,
@@ -75,6 +79,12 @@ def get_projects(
         .where(models.Project.user_id == user.id)
         .order_by(models.Project.created_at.desc(), models.Project.id.desc())
     ).scalars().all()
+
+    # Only projects IBM is still setting up are refreshed (usually none, or the one just created),
+    # so most dashboard loads don't wait on IBM at all
+    for project in projects:
+        if project.status in PROJECT_PENDING_STATUSES:
+            refresh_project_status(project, db)
     return projects
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -180,7 +190,7 @@ def create_application(
     if project.status != "active":
         refresh_project_status(project, db)
     if project.status != "active":
-        if project.status == "creating":
+        if project.status in PROJECT_PENDING_STATUSES:
             detail = "This project is still being created. Try again in a moment."
         elif project.status == "not_found":
             detail = "This project no longer exists in IBM Cloud"
