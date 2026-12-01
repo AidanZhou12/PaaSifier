@@ -11,5 +11,28 @@ services:
     volumes:
       - psfr_postgres_data:/var/lib/postgresql
 
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Containerfile
+    container_name: psfr-backend
+    env_file: ./backend/.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Containerfile
+      args:
+        VITE_API_URL: http://localhost:8000
+    container_name: psfr-client
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
 volumes:
   psfr_postgres_data:
