@@ -5,7 +5,7 @@ function Landing() {
     return (
         <main className="landing-main">
             <nav className="navbar">
-                <span>PaaSifier</span>
+                <span className="navbar-brand">PaaSifier</span>
                 <Link to="/login" className="action-button">Login</Link>
                 <Link to="/register" className="action-button">Sign Up</Link>
             </nav>

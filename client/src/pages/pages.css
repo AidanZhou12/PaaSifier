@@ -13,6 +13,9 @@
 .navbar span {
     font-size: 1.5rem;
     line-height: calc(1em + 1rem);
+}
+
+.navbar-brand {
     margin-right: auto;
 }
 
