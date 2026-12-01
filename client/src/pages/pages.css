@@ -11,9 +11,20 @@
 }
 
 .navbar span {
-    margin-right: auto;
     font-size: 1.5rem;
     line-height: calc(1em + 1rem);
+}
+
+.navbar-path {
+    background-color: white;
+    color: black;
+    padding: 0.5rem 0;
+    width: 6rem;
+    text-align: center;
+    border: 1px solid white;
+    border-radius: 0;
+    cursor: pointer;
+    margin-right: auto;
 }
 
 
