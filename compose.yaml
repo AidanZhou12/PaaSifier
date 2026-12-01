@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:18
+    image: docker.io/library/postgres:18
     container_name: psfr-postgres
     environment:
       POSTGRES_USER: admin
