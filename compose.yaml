@@ -12,4 +12,4 @@ services:
       - psfr_postgres_data:/var/lib/postgresql
 
 volumes:
-  dts_postgres_data:
+  psfr_postgres_data:
