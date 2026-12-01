@@ -3,7 +3,7 @@ import './pages.css'
 
 function Landing() {
     return (
-        <main>
+        <main className="landing-main">
             <nav className="navbar">
                 <span>PaaSifier</span>
                 <Link to="/login" className="action-button">Login</Link>
