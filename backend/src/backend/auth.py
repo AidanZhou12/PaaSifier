@@ -10,8 +10,8 @@ from fastapi import Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
-import models
-from database import get_db
+from backend import models
+from backend.database import get_db
 
 load_dotenv()
 

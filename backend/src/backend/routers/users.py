@@ -1,11 +1,11 @@
 from fastapi import Cookie, Depends, APIRouter, Response, status, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from database import get_db
-import models
+from backend.database import get_db
+from backend import models
 from typing import Annotated
-from schemas import UserBase, UserCreate, UserLogin, UserResponse, TokenResponse
-from auth import (
+from backend.schemas import UserBase, UserCreate, UserLogin, UserResponse, TokenResponse
+from backend.auth import (
     REFRESH_COOKIE_NAME,
     clear_refresh_cookie,
     create_access_token,

@@ -1,7 +1,7 @@
 from datetime import datetime
 from sqlalchemy import CheckConstraint, Column, DateTime, String, ForeignKey, Table, UniqueConstraint
 from sqlalchemy.orm import relationship, Mapped, mapped_column
-from database import Base
+from backend.database import Base
 
 class User(Base):
     __tablename__ = "user"
