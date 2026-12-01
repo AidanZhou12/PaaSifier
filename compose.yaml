@@ -10,17 +10,26 @@ services:
       - "5432:5432"
     volumes:
       - psfr_postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d psfr"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
 
   backend:
     build:
       context: ./backend
       dockerfile: Containerfile
     container_name: psfr-backend
-    env_file: ./backend/.env
+    command: sh -c "uv run --no-sync alembic upgrade head && exec uv run --no-sync fastapi run src/backend/main.py --host 0.0.0.0 --port 8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://admin:admin@db:5432/psfr
+      JWT_SECRET: E6oRjf4khvCigzFMKZcovKPUEqufRyeu8Qr95z/wBoo=
     ports:
       - "8000:8000"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   client:
     build:
