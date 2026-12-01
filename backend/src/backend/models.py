@@ -5,6 +5,9 @@ from database import Base
 
 class User(Base):
     __tablename__ = "user"
+    __table_args__ = (
+        CheckConstraint(r"username ~ '^[a-zA-Z0-9]+$'", name="ck_user_username_alphanumeric"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
