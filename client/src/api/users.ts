@@ -26,12 +26,8 @@ export class ApiError extends Error {
     }
 }
 
-// The access token lives only in memory. After a page reload it's gone, and the
-// first request gets a new one using the httpOnly refresh cookie.
 let accessToken: string | null = null;
 
-// While a refresh is running, every caller waits on this same promise. Sending two
-// refreshes at once would present the same (single-use) refresh token twice.
 let refreshInFlight: Promise<boolean> | null = null;
 
 function refreshAccessToken(): Promise<boolean> {
@@ -78,19 +74,17 @@ export async function request<T>(
             method,
             headers,
             body: body === undefined ? undefined : JSON.stringify(body),
-            credentials: 'include', // send and receive the refresh cookie
+            credentials: 'include', 
         });
     };
 
     let response = await send();
-    // Missing or expired access token: get a new one with the refresh cookie and try once more
     if (response.status === 401 && retryOnUnauthorized && await refreshAccessToken()) {
         response = await send();
     }
 
     if (!response.ok) {
         const errorData: { detail?: string | { msg: string }[] } = await response.json().catch(() => ({}));
-        // HTTPException sends detail as a string; request validation errors (422) send a list of problems
         const message = typeof errorData.detail === 'string'
             ? errorData.detail
             : errorData.detail?.[0]?.msg;
@@ -103,7 +97,6 @@ export async function request<T>(
 }
 
 async function authenticate(path: string, data: UserCreate, fallbackError: string): Promise<UserResponse> {
-    // retryOnUnauthorized is off: a 401 here means a wrong password, not an expired token
     const result = await request<TokenResponse>('POST', path, data, fallbackError, false);
     accessToken = result.access_token;
     return result.user;
@@ -119,7 +112,6 @@ export function login(data: UserCreate): Promise<UserResponse> {
 
 export async function logout(): Promise<void> {
     accessToken = null;
-    // The server revokes the refresh token and clears the cookie (JavaScript can't touch httpOnly cookies)
     await request<void>('POST', '/users/logout', undefined, 'Failed to log out', false).catch(() => {});
 }
 
