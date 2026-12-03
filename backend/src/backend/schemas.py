@@ -26,3 +26,18 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+
+ContainerName = Annotated[
+    str,
+    Field(min_length=1, pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"),
+]
+
+class ContainerBase(BaseModel):
+    name: ContainerName
+
+class ContainerCreate(ContainerBase):
+    image: str
+
+class ContainerResponse(ContainerBase):
+    id: int
+    attributes: dict
