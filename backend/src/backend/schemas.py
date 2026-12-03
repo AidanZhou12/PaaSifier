@@ -40,4 +40,5 @@ class ContainerCreate(ContainerBase):
 
 class ContainerResponse(ContainerBase):
     id: int
+    user_id: int
     attributes: dict
