@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/containers/create"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "my-test-container",
+      "image": "docker.io/library/nginx:alpine"
+    }
+order: 1000

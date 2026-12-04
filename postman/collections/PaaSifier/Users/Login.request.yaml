@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{base_url}}/users/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "username": "testuser",
+      "password": "testpassword"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      pm.environment.set("access_token", json.access_token);
+    language: text/javascript
+order: 2000

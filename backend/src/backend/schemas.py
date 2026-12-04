@@ -33,9 +33,10 @@ ContainerName = Annotated[
 ]
 
 class ContainerBase(BaseModel):
-    name: ContainerName
+    pass
 
 class ContainerCreate(ContainerBase):
+    name: str
     image: str
 
 class ContainerResponse(ContainerBase):
