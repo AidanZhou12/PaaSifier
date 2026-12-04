@@ -1,0 +1,87 @@
+name: PaaSifier
+schema: https://schema.getpostman.com/json/collection/v2.1.0/collection.json
+auth:
+  type: bearer
+  bearer:
+    token: "{{access_token}}"
+item:
+  - name: Users
+    item:
+      - name: Create User
+        event:
+          - listen: test
+            script:
+              type: text/javascript
+              exec:
+                - "const json = pm.response.json();"
+                - "pm.environment.set(\"access_token\", json.access_token);"
+        request:
+          auth:
+            type: noauth
+          method: POST
+          url: "{{base_url}}/users/create"
+          header:
+            - key: Content-Type
+              value: application/json
+          body:
+            mode: raw
+            raw: |
+              {
+                "username": "testuser",
+                "password": "testpassword"
+              }
+      - name: Login
+        event:
+          - listen: test
+            script:
+              type: text/javascript
+              exec:
+                - "const json = pm.response.json();"
+                - "pm.environment.set(\"access_token\", json.access_token);"
+        request:
+          auth:
+            type: noauth
+          method: POST
+          url: "{{base_url}}/users/login"
+          header:
+            - key: Content-Type
+              value: application/json
+          body:
+            mode: raw
+            raw: |
+              {
+                "username": "testuser",
+                "password": "testpassword"
+              }
+      - name: Get Current User
+        request:
+          method: GET
+          url: "{{base_url}}/users/me"
+      - name: Refresh Token
+        request:
+          auth:
+            type: noauth
+          method: POST
+          url: "{{base_url}}/users/refresh"
+      - name: Logout
+        request:
+          auth:
+            type: noauth
+          method: POST
+          url: "{{base_url}}/users/logout"
+  - name: Containers
+    item:
+      - name: Create Container
+        request:
+          method: POST
+          url: "{{base_url}}/containers/create"
+          header:
+            - key: Content-Type
+              value: application/json
+          body:
+            mode: raw
+            raw: |
+              {
+                "name": "my-test-container",
+                "image": "docker.io/library/nginx:alpine"
+              }
