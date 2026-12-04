@@ -1,0 +1,9 @@
+$kind: http-request
+url: "{{base_url}}/containers/start?id=1"
+method: PATCH
+queryParams:
+  - key: id
+    value: "1"
+    disabled: false
+    description: ""
+order: 2000

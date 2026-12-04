@@ -1,6 +1,7 @@
 from fastapi import Cookie, Depends, APIRouter, Response, status, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import flag_modified
 from backend.database import get_db
 from backend import models
 from typing import Annotated
@@ -45,3 +46,43 @@ def create_container(
             return new_container
         except:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Container could not be created")
+
+@router.patch(
+    "/start",
+    response_model=ContainerResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Start a container",
+    description="Verifies the container instance and starts the container owned by the authenticated user. Requires a valid Bearer token and a running Podman socket.",
+)
+def start_container(
+    id: int,
+    user: Annotated[models.User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)]
+):
+    """Starts an instance of the container specified by the user.
+
+    Checks that the container exists, makes sure it belongs to the user, and updates the attributes in the database.
+    """
+    container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
+
+    if not container:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
+
+    if container.user_id != user.id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That container does not belong to you")
+
+    container_id = container.attributes["Id"]
+
+    try:
+        with PodmanClient() as client:
+            target = client.containers.get(container_id)
+            target.start()
+            target.reload()
+            new_attributes = target.attrs
+            container.attributes = new_attributes
+            flag_modified(container, "attributes")
+            db.commit()
+            db.refresh(container)
+        return container
+    except:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Container could not be started")
