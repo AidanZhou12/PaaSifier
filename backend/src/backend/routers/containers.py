@@ -89,7 +89,7 @@ def start_container(
 
 @router.get(
     "",
-    response_model=List[ContainerResponse],
+    response_model=list[ContainerResponse],
     status_code=status.HTTP_200_OK,
     summary="Get your containers",
     description="Finds and returns all containers owned by the authenticated user. Requires a valid Bearer token and a running Podman socket."
