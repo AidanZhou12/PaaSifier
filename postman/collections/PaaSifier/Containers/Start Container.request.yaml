@@ -1,9 +1,11 @@
 $kind: http-request
-url: "{{base_url}}/containers/start?id=1"
+id: f21332aaab083197148b2c84
+name: Start Container
 method: PATCH
+url: '{{base_url}}/containers/start?id=1'
 queryParams:
   - key: id
-    value: "1"
-    disabled: false
-    description: ""
-order: 2000
+    value: '1'
+headers:
+  - key: Content-Type
+    value: ' application/json'

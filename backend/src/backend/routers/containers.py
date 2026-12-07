@@ -12,7 +12,7 @@ from podman import PodmanClient
 router = APIRouter()
 
 @router.post(
-    "/create",
+    "",
     response_model=ContainerResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Create a container",
