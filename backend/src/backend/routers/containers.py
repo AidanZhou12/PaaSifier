@@ -16,7 +16,7 @@ router = APIRouter()
     response_model=ContainerResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Create a container",
-    description="Pulls the specified image via Podman and creates a new named container owned by the authenticated user. Requires a valid Bearer token and a running Podman socket.",
+    description="Pulls the specified image via Podman and creates a new named container owned by the authenticated user. Requires a valid Bearer token.",
 )
 def create_container(
     cont: ContainerCreate,
@@ -52,7 +52,7 @@ def create_container(
     response_model=ContainerResponse,
     status_code=status.HTTP_200_OK,
     summary="Start a container",
-    description="Verifies the container instance and starts the container owned by the authenticated user. Requires a valid Bearer token and a running Podman socket.",
+    description="Verifies the container instance and starts the container owned by the authenticated user. Requires a valid Bearer token.",
 )
 def start_container(
     id: int,
@@ -92,7 +92,7 @@ def start_container(
     response_model=list[ContainerResponse],
     status_code=status.HTTP_200_OK,
     summary="Get your containers",
-    description="Finds and returns all containers owned by the authenticated user. Requires a valid Bearer token and a running Podman socket."
+    description="Finds and returns all containers owned by the authenticated user. Requires a valid Bearer token."
 )
 def get_containers(    
     user: Annotated[models.User, Depends(get_current_user)],
@@ -105,3 +105,38 @@ def get_containers(
 
     containers = db.execute(select(models.Container).where(models.Container.user_id == user.id)).scalars().all()
     return containers
+
+@router.delete(
+    "/remove",
+    status_code=HTTP_204_NO_CONTENT,
+    summary="Delete a container",
+    description="Finds and removes specified container belonging to authenticated user. Requires a valid Bearer token."
+)
+def delete_container(
+    id: int,
+    user: Annotated[models.User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)]
+):
+    """Deletes container owned by authenticated user
+
+    Checks that the container exists and belongs to the user.
+    """
+    container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
+
+    if not container:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
+    if container.user_id != user.id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That container does not belong to you")
+
+    container_id = container.attributes["Id"]
+
+    try:
+        with PodmanClient() as client:
+            victim = client.containers.get(container_id)
+            victim.remove()
+    except:
+        raise HTTPException(status_code=HTTP_400_BAD_REQUEST, detail="Container could not be deleted")
+
+    db.delete(container)
+    db.commit()
+
