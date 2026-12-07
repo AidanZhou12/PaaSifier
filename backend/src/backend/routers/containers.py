@@ -98,7 +98,7 @@ def get_containers(
     user: Annotated[models.User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)]
 ):
-    """Gets the containers owned by the authetnicated user
+    """Gets the containers owned by the authenticated user
 
     Checks that the containers exist and belong to the user.
     """
