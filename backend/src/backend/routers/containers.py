@@ -86,3 +86,22 @@ def start_container(
         return container
     except:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Container could not be started")
+
+@router.get(
+    "",
+    response_model=List[ContainerResponse],
+    status_code=status.HTTP_200_OK,
+    summary="Get your containers",
+    description="Finds and returns all containers owned by the authenticated user. Requires a valid Bearer token and a running Podman socket."
+)
+def get_containers(    
+    user: Annotated[models.User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)]
+):
+    """Gets the containers owned by the authetnicated user
+
+    Checks that the containers exist and belong to the user.
+    """
+
+    containers = db.execute(select(models.Container).where(models.Container.user_id == user.id)).scalars().all()
+    return containers
