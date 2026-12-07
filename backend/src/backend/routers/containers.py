@@ -108,7 +108,7 @@ def get_containers(
 
 @router.delete(
     "/remove",
-    status_code=HTTP_204_NO_CONTENT,
+    status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete a container",
     description="Finds and removes specified container belonging to authenticated user. Requires a valid Bearer token."
 )
@@ -133,7 +133,7 @@ def delete_container(
     try:
         with PodmanClient() as client:
             victim = client.containers.get(container_id)
-            victim.remove()
+            victim.remove(force=True)
     except:
         raise HTTPException(status_code=HTTP_400_BAD_REQUEST, detail="Container could not be deleted")
 

@@ -1,0 +1,12 @@
+$kind: http-request
+id: a69bdb2bd0158f78feeb8555
+name: Delete Container
+method: DELETE
+url: '{{base_url}}/containers/remove?id=1'
+queryParams:
+  - key: id
+    value: '1'
+headers:
+  - key: Content-Type
+    value: ' application/json'
+order: 1000
