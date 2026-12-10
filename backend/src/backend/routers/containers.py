@@ -48,7 +48,7 @@ def create_container(
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Container could not be created")
 
 @router.post(
-    "/start",
+    "/{id}/start",
     response_model=ContainerResponse,
     status_code=status.HTTP_200_OK,
     summary="Start a container",

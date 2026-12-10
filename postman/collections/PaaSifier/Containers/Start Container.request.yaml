@@ -2,10 +2,7 @@ $kind: http-request
 id: f21332aaab083197148b2c84
 name: Start Container
 method: POST
-url: '{{base_url}}/containers/start?id=1'
-queryParams:
-  - key: id
-    value: '1'
+url: '{{base_url}}/containers/1/start
 headers:
   - key: Content-Type
     value: ' application/json'
