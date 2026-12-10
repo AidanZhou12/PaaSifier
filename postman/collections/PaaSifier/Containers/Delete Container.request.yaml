@@ -1,5 +1,5 @@
 $kind: http-request
-id: a69bdb2bd0158f78feeb8555
+id: d54b2f3a083f73c45234fc78
 name: Delete Container
 method: DELETE
 url: '{{base_url}}/containers/1/remove'

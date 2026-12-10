@@ -1,0 +1,8 @@
+$kind: http-request
+id: 4998d7bd80d998ce545d1384
+name: Stop Container
+method: POST
+url: '{{base_url}}/containers/1/stop'
+headers:
+  - key: Content-Type
+    value: ' application/json'

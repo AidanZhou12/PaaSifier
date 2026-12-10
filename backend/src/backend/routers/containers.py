@@ -140,3 +140,45 @@ def delete_container(
     db.delete(container)
     db.commit()
 
+@router.post(
+    "/{id}/stop",
+    response_model=ContainerResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Stops a running container",
+    description="Verifies the container instance and stops the container owned by the authenticated user. Requires a valid Bearer token.",
+)
+def stop_container(
+    id: int,
+    user: Annotated[models.User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)]
+):
+    """Stops an instance of the container specified by the user.
+
+    Checks that the container exists, makes sure it belongs to the user, and updates the attributes in the database.
+
+    If container is already stopped then this does nothing.
+    """
+    container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
+
+    if not container:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
+    
+    if container.user_id != user.id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That container does not belong to you")
+
+    container_id = container.attributes["Id"]
+
+    try:
+        with PodmanClient() as client:
+            target = client.containers.get(container_id)
+            target.stop(ignore=True)
+            target.reload()
+            new_attributes = target.attrs
+            container.attributes = new_attributes
+            flag_modified(container, "attributes")
+            db.commit()
+            db.refresh(container)
+        return container
+    except:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Container could not be stopped")
+

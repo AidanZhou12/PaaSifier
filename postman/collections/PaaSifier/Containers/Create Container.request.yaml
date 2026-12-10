@@ -1,12 +1,11 @@
 $kind: http-request
-id: fbc0a871e198d3e058fd956b
+id: 2cee5c155837daf6149aad69
 name: Create Container
 method: POST
 url: '{{base_url}}/containers'
 body:
   type: json
-  content: '{"name":"my-test-container", "image":"docker.io/library/nginx:alpine"}'
+  content: '{"name": "my-test-container", "image": "docker.io/library/nginx:alpine"}'
 headers:
   - key: Content-Type
     value: ' application/json'
-order: 275
