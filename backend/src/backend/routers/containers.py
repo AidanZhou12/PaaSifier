@@ -47,7 +47,7 @@ def create_container(
         except:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Container could not be created")
 
-@router.patch(
+@router.post(
     "/start",
     response_model=ContainerResponse,
     status_code=status.HTTP_200_OK,
