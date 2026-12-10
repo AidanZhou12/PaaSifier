@@ -107,7 +107,7 @@ def get_containers(
     return containers
 
 @router.delete(
-    "/remove",
+    "/{id}/remove",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete a container",
     description="Finds and removes specified container belonging to authenticated user. Requires a valid Bearer token."
