@@ -72,3 +72,21 @@
     cursor: pointer;
     margin-top: 0.5rem;
 }
+
+.containers-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.containers-table th,
+.containers-table td {
+    padding: 0.5rem;
+    text-align: left;
+}
+
+.containers-table th:nth-child(2),
+.containers-table td:nth-child(2),
+.containers-table th:nth-child(3),
+.containers-table td:nth-child(3) {
+    text-align: right;
+}
