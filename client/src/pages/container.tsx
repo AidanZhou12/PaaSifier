@@ -1,0 +1,36 @@
+import './pages.css'
+import { useParams, useNavigate } from 'react-router'
+import { type UserResponse, logout, getCurrentUser } from '../api/users';
+import { useState, useEffect } from 'react'
+
+function Container() {
+    const { id } = useParams();
+    const [user, setUser] = useState<UserResponse | null>(null);
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        getCurrentUser()
+            .then(setUser)
+            .catch(() => {
+                navigate('/login', { replace: true });
+            });
+    }, [navigate]);
+
+    if (!user) {
+        return null;
+    }
+
+    return (
+        <main>
+            <nav className="navbar">
+                <span>{user.username}</span>
+                <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
+                <button className="navbar-path" onClick={() => navigate(`/containers/${id}`)}>{id}</button>
+                <button className="action-button" onClick={async () => {await logout(); navigate('/login')}}>Log out</button>
+            </nav>
+            <h1>Container {id}</h1>
+        </main>
+    )
+}
+
+export default Container

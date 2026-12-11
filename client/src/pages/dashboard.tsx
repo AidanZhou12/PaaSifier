@@ -51,14 +51,21 @@ function Dashboard() {
                 <tbody>
                     {containers.map((container) => (
                         <tr key={container.id}>
-                            <td>{container.attributes["Name"]}</td>
+                            <td>
+                                <button
+                                className="container-button"
+                                type="button"
+                                onClick={() => navigate(`/container/${encodeURIComponent(container.id)}`)}>
+                                    {container.attributes["Name"]}
+                                </button>
+                            </td>
                             <td>{container.attributes["State"]["Status"]}</td>
                             <td>URL</td>
                         </tr>
                     ))}
                 </tbody>
             </table>
-            <button className="create-container-button" type="button" onClick={() => navigate("/create")}>+ New</button>
+            <button className="create-container-button" type="button" onClick={() => navigate("/container/create")}>+ New</button>
         </main>
     )
 }
