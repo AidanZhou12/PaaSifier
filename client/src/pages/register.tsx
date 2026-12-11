@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router'
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import './pages.css'
 import { createUser, ApiError } from '../api/users'
 
@@ -11,7 +11,7 @@ function Register() {
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
-    async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
+    const handleSubmit = useCallback(async (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError('');
         if (password1 !== password2) {
@@ -27,7 +27,7 @@ function Register() {
         } finally {
             setLoading(false);
         }
-    }
+    }, [username, password1, password2, navigate]);
 
     return (
         <main>

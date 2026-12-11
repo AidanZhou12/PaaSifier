@@ -1,10 +1,15 @@
 import './pages.css'
 import { getCurrentUser, logout, type UserResponse } from '../api/users'
+import { getContainers, startContainer, deleteContainer, stopContainer, createContainer } from '../api/containers'
+import { validateContainerName, CONTAINER_NAME_ERROR, CONTAINER_NAME_PATTERN } from '../api/containers'
+import { type ContainerResponse } from '../api/containers'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 function Dashboard() {
     const [user, setUser] = useState<UserResponse | null>(null);
+    const [containers, setContainers] = useState<ContainerResponse[] | null>(null)
+    const [loading, setLoading] = useState(false)
     const navigate = useNavigate();
 
     useEffect(() => {

@@ -21,22 +21,22 @@ export interface ContainerResponse {
     attributes: string;
 }
 
-export function GetContainers(): Promise<ContainerResponse[]> {
+export function getContainers(): Promise<ContainerResponse[]> {
     return request<ContainerResponse[]>('GET', "/containers", undefined, "Failed to load containers")
 }
 
-export function CreateContainer(container: ContainerCreate): Promise<ContainerResponse> {
+export function createContainer(container: ContainerCreate): Promise<ContainerResponse> {
     return request<ContainerResponse>("POST", "/containers", container, "Failed to create container")
 }
 
-export function DeleteContainer(id: number): Promise<void> {
+export function deleteContainer(id: number): Promise<void> {
     return request("DELETE", `/containers/${id}/remove`, undefined, "Failed to delete container")
 }
 
-export function StartContainer(id: number): Promise<ContainerResponse> {
+export function startContainer(id: number): Promise<ContainerResponse> {
     return request("POST", `/containers/${id}/start`, undefined, "Failed to start container")
 }
 
-export function StopContainer(id: number): Promise<ContainerResponse> {
+export function stopContainer(id: number): Promise<ContainerResponse> {
     return request("POST", `/containers/${id}/stop`, undefined, "Failed to stop container")
 }
