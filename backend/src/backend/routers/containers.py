@@ -29,7 +29,7 @@ def create_container(
     image, creates the container with all ports published, and persists the
     container record to the database linked to the authenticated user.
     """
-    with PodmanClient() as client:
+    with PodmanClient.from_env() as client:
         if client.containers.exists(cont.name):
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That name is taken")
 
@@ -74,7 +74,7 @@ def start_container(
     container_id = container.attributes["Id"]
 
     try:
-        with PodmanClient() as client:
+        with PodmanClient.from_env() as client:
             target = client.containers.get(container_id)
             target.start()
             target.reload()
@@ -131,7 +131,7 @@ def delete_container(
     container_id = container.attributes["Id"]
 
     try:
-        with PodmanClient() as client:
+        with PodmanClient.from_env() as client:
             victim = client.containers.get(container_id)
             victim.remove(force=True)
     except:
@@ -169,7 +169,7 @@ def stop_container(
     container_id = container.attributes["Id"]
 
     try:
-        with PodmanClient() as client:
+        with PodmanClient.from_env() as client:
             target = client.containers.get(container_id)
             target.stop(ignore=True)
             target.reload()

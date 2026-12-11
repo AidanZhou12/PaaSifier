@@ -25,6 +25,9 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://admin:admin@db:5432/psfr
       JWT_SECRET: E6oRjf4khvCigzFMKZcovKPUEqufRyeu8Qr95z/wBoo=
+      DOCKER_HOST: unix:///run/podman/podman.sock
+    volumes:
+      - /run/user/1000/podman/podman.sock:/run/podman/podman.sock
     ports:
       - "8000:8000"
     depends_on:
