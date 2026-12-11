@@ -58,6 +58,7 @@ function Dashboard() {
                     ))}
                 </tbody>
             </table>
+            <button className="create-container-button" type="button" onClick={() => navigate("/create")}>+ New</button>
         </main>
     )
 }

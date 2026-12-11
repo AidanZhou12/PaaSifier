@@ -4,6 +4,7 @@ import Landing from "./pages/landing"
 import Register from "./pages/register"
 import Login from "./pages/login"
 import Dashboard from "./pages/dashboard"
+import Create from "./pages/create"
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/login" element={<Login />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/create" element={<Create />} />
     </Routes>
     </>
   )
