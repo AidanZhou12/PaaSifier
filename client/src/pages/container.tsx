@@ -32,10 +32,10 @@ function Container() {
             <nav className="navbar">
                 <span>{user.username}</span>
                 <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
-                <button className="navbar-path" onClick={() => navigate(`/containers/${id}`)}>{id}</button>
+                <button className="navbar-path" onClick={() => navigate(`/containers/${id}`)}>{container?.attributes["Name"]}</button>
                 <button className="action-button" onClick={async () => {await logout(); navigate('/login')}}>Log out</button>
             </nav>
-            <h1>Container {id}</h1>
+            <h1>{container?.attributes["Name"]}</h1>
         </main>
     )
 }
