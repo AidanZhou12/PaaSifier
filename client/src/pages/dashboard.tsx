@@ -1,14 +1,13 @@
 import './pages.css'
 import { getCurrentUser, logout, type UserResponse } from '../api/users'
-import { getContainers, startContainer, deleteContainer, stopContainer, createContainer } from '../api/containers'
-import { validateContainerName, CONTAINER_NAME_ERROR, CONTAINER_NAME_PATTERN } from '../api/containers'
+import { getContainers } from '../api/containers'
 import { type ContainerResponse } from '../api/containers'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 function Dashboard() {
     const [user, setUser] = useState<UserResponse | null>(null);
-    const [containers, setContainers] = useState<ContainerResponse[] | null>(null)
+    const [containers, setContainers] = useState<ContainerResponse[]>([])
     const [loading, setLoading] = useState(false)
     const navigate = useNavigate();
 
@@ -39,6 +38,26 @@ function Dashboard() {
                 <button className="action-button" onClick={async () => {await logout(); navigate('/login')}}>Log out</button>
             </nav>
             <h1>Dashboard</h1>
+            {loading && <p>Loading...</p>}
+            <h2>Containers</h2>
+            <table className="containers-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Status</th>
+                        <th>Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {containers.map((container) => (
+                        <tr key={container.id}>
+                            <td>{JSON.parse(container.attributes)["Name"]}</td>
+                            <td>{JSON.parse(container.attributes)["State"]["Status"]}</td>
+                            <td>URL</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
         </main>
     )
 }
