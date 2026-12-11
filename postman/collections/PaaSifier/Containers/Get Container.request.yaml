@@ -1,0 +1,8 @@
+$kind: http-request
+id: 529d87de598a28b688908a13
+name: Get Container
+method: GET
+url: '{{base_url}}/containers/1'
+headers:
+  - key: Content-Type
+    value: ' application/json'

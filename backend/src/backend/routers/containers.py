@@ -182,3 +182,29 @@ def stop_container(
     except:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Container could not be stopped")
 
+@router.get(
+    "/{id}",
+    response_model=ContainerResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Get one container",
+    description="Finds and returns container specified by the authenticated user. Requires a valid bearer token"
+)
+def get_container(
+    id: int,
+    user: Annotated[models.User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)]
+):
+    """Gets the container owned by the authenticated user
+
+    Checks that the container exists and belongs to the user.
+    """
+
+    container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
+
+    if not container:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
+    if container.user_id != user.id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That container does not belong to you")
+
+    return container
+
