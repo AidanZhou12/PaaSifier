@@ -1,11 +1,13 @@
 import './pages.css'
 import { useParams, useNavigate } from 'react-router'
 import { type UserResponse, logout, getCurrentUser } from '../api/users';
+import { type ContainerResponse, getContainer } from '../api/containers';
 import { useState, useEffect } from 'react'
 
 function Container() {
     const { id } = useParams();
     const [user, setUser] = useState<UserResponse | null>(null);
+    const [container, setContainer] = useState<ContainerResponse | null>(null);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -15,6 +17,11 @@ function Container() {
                 navigate('/login', { replace: true });
             });
     }, [navigate]);
+
+    useEffect(() => {
+        if (!id) return;
+        getContainer(Number(id)).then(setContainer);
+    }, [id]);
 
     if (!user) {
         return null;
