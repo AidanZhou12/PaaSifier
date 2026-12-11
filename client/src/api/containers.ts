@@ -40,3 +40,7 @@ export function startContainer(id: number): Promise<ContainerResponse> {
 export function stopContainer(id: number): Promise<ContainerResponse> {
     return request("POST", `/containers/${id}/stop`, undefined, "Failed to stop container")
 }
+
+export function getContainer(id: number): Promise<ContainerResponse> {
+    return request("GET", `/containers/${id}`, undefined, "Failed to load container")
+}
