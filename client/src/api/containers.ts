@@ -18,7 +18,7 @@ export interface ContainerCreate {
 export interface ContainerResponse {
     id: number;
     user_id: number;
-    attributes: string;
+    attributes: Record<string, any>;
 }
 
 export function getContainers(): Promise<ContainerResponse[]> {

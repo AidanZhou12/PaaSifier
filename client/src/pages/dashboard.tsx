@@ -51,8 +51,8 @@ function Dashboard() {
                 <tbody>
                     {containers.map((container) => (
                         <tr key={container.id}>
-                            <td>{JSON.parse(container.attributes)["Name"]}</td>
-                            <td>{JSON.parse(container.attributes)["State"]["Status"]}</td>
+                            <td>{container.attributes["Name"]}</td>
+                            <td>{container.attributes["State"]["Status"]}</td>
                             <td>URL</td>
                         </tr>
                     ))}
