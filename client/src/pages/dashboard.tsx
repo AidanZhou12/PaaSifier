@@ -20,6 +20,13 @@ function Dashboard() {
             });
     }, [navigate]);
 
+    useEffect(() => {
+        setLoading(true)
+        getContainers()
+        .then(setContainers)
+        setLoading(false)
+    }, [containers])
+
     if (!user) {
         return null;
     }
