@@ -36,7 +36,7 @@ class ContainerBase(BaseModel):
     pass
 
 class ContainerCreate(ContainerBase):
-    name: str
+    name: ContainerName
     image: str
 
 class ContainerResponse(ContainerBase):
