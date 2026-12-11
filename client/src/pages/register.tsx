@@ -8,26 +8,32 @@ function Register() {
     const [password1, setPassword1] = useState('');
     const [password2, setPassword2] = useState('');
     const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+
+    async function handleSubmit(e: React.SyntheticEvent<HTMLFormElement>) {
+        e.preventDefault();
+        setError('');
+        if (password1 !== password2) {
+            setError('Passwords do not match');
+            return;
+        }
+        setLoading(true);
+        try {
+            await createUser({ username, password: password1 });
+            navigate('/dashboard');
+        } catch (err) {
+            setError(err instanceof ApiError ? err.message : 'Something went wrong');
+        } finally {
+            setLoading(false);
+        }
+    }
+
     return (
         <main>
             <h1>Start deploying with us</h1>
             <div className="registration-page">
-                <form className="registration-form" onSubmit={async (e) => {
-                    e.preventDefault();
-                    setError('');
-                    try {
-                        if (password1 !== password2) {
-                            setError('Passwords do not match');
-                            return;
-                        }
-                        await createUser({ username, password: password1 });
-                        navigate('/dashboard');
-                    }
-                    catch (err) {
-                        setError(err instanceof ApiError ? err.message : 'Something went wrong');
-                    }
-                }}>
+                <form className="registration-form" onSubmit={handleSubmit}>
                     <div className="form-field">
                         <label>
                             Username
@@ -47,7 +53,7 @@ function Register() {
                         </label>
                     </div>
                     {error && <p className="error">{error}</p>}
-                    <button type="submit">Create Account</button>
+                    <button type="submit" disabled={loading}>Create Account</button>
                 </form>
                 <Link to="/login">Already have an account?</Link>
             </div>
