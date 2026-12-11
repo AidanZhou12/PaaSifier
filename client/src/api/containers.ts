@@ -1,6 +1,14 @@
 import { request } from './users'
 
-const API_URL = import.meta.env.VITE_API_URL
+export const CONTAINER_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/;
+export const CONTAINER_NAME_ERROR =
+    "Must start with a letter or number, and may only contain letters, numbers, underscores, hyphens, and dots.";
+
+export function validateContainerName(name: string): string | null {
+    if (name.length === 0) return "Name is required.";
+    if (!CONTAINER_NAME_PATTERN.test(name)) return CONTAINER_NAME_ERROR;
+    return null;
+}
 
 export interface ContainerCreate {
     name: string;
@@ -11,4 +19,24 @@ export interface ContainerResponse {
     id: number;
     user_id: number;
     attributes: string;
+}
+
+export function GetContainers(): Promise<ContainerResponse[]> {
+    return request<ContainerResponse[]>('GET', "/containers", undefined, "Failed to load containers")
+}
+
+export function CreateContainer(container: ContainerCreate): Promise<ContainerResponse> {
+    return request<ContainerResponse>("POST", "/containers", container, "Failed to create container")
+}
+
+export function DeleteContainer(id: number): Promise<void> {
+    return request("DELETE", `/containers/${id}/remove`, undefined, "Failed to delete container")
+}
+
+export function StartContainer(id: number): Promise<ContainerResponse> {
+    return request("POST", `/containers/${id}/start`, undefined, "Failed to start container")
+}
+
+export function StopContainer(id: number): Promise<ContainerResponse> {
+    return request("POST", `/containers/${id}/stop`, undefined, "Failed to stop container")
 }
