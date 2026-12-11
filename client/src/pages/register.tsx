@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import './pages.css'
 import { createUser, ApiError } from '../api/users'
 
@@ -10,6 +10,11 @@ function Register() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+
+    const passwordsMatch = useMemo(
+        () => password2 === '' || password1 === password2,
+        [password1, password2]
+    );
 
     const handleSubmit = useCallback(async (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -52,8 +57,11 @@ function Register() {
                             <input type="password" value={password2} onChange={(e) => setPassword2(e.target.value)} required />
                         </label>
                     </div>
+                    {password2 !== '' && !passwordsMatch && (
+                        <p className="error">Passwords do not match</p>
+                    )}
                     {error && <p className="error">{error}</p>}
-                    <button type="submit" disabled={loading}>Create Account</button>
+                    <button type="submit" disabled={loading || !passwordsMatch}>Create Account</button>
                 </form>
                 <Link to="/login">Already have an account?</Link>
             </div>
