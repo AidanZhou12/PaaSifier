@@ -1,6 +1,6 @@
 import { request } from './users'
 
-export const CONTAINER_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/;
+export const CONTAINER_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.\-]*$/;
 export const CONTAINER_NAME_ERROR =
     "Must start with a letter or number, and may only contain letters, numbers, underscores, hyphens, and dots.";
 

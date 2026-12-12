@@ -77,6 +77,7 @@ def start_container(
         with PodmanClient.from_env() as client:
             target = client.containers.get(container_id)
             target.start()
+            target.wait(condition="running")
             target.reload()
             new_attributes = target.attrs
             container.attributes = new_attributes
@@ -172,6 +173,7 @@ def stop_container(
         with PodmanClient.from_env() as client:
             target = client.containers.get(container_id)
             target.stop(ignore=True)
+            target.wait(condition="exited")
             target.reload()
             new_attributes = target.attrs
             container.attributes = new_attributes

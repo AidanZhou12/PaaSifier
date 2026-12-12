@@ -36,7 +36,7 @@ function Create() {
                 <div className="form-field">
                     <label>
                         Name
-                        <input type="text" value={name} onChange={(e) => setName(e.target.value)} disabled={loading} pattern={`${CONTAINER_NAME_PATTERN}`}/>
+                        <input type="text" value={name} onChange={(e) => setName(e.target.value)} disabled={loading} pattern={CONTAINER_NAME_PATTERN.source}/>
                     </label>
                 </div>
                 <div className="form-field">

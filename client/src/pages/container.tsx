@@ -9,6 +9,8 @@ function Container() {
     const [user, setUser] = useState<UserResponse | null>(null);
     const [container, setContainer] = useState<ContainerResponse | null>(null);
     const [running, setRunning] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState("")
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -21,27 +23,54 @@ function Container() {
 
     useEffect(() => {
         if (!id) return;
-        getContainer(Number(id)).then((c) => {
-            setContainer(c);
-            setRunning(c.attributes["State"]["Running"] === "True");
-        });
+        setLoading(true);
+        getContainer(Number(id))
+            .then((c) => {
+                setContainer(c);
+                setRunning(c.attributes["State"]["Running"] === true);
+            })
+            .catch((e) => setError(e.message))
+            .finally(() => setLoading(false));
     }, [id]);
 
     async function handleStart() {
-        const updated = await startContainer(Number(id));
-        setContainer(updated);
-        setRunning(updated.attributes["State"]["Running"] === "True");
+        setLoading(true);
+        setError("");
+        try {
+            const updated = await startContainer(Number(id));
+            setContainer(updated);
+            setRunning(updated.attributes["State"]["Running"] === true);
+        } catch (e: any) {
+            setError(e.message);
+        } finally {
+            setLoading(false);
+        }
     }
 
     async function handleStop() {
-        const updated = await stopContainer(Number(id));
-        setContainer(updated);
-        setRunning(updated.attributes["State"]["Running"] === "True");
+        setLoading(true);
+        setError("");
+        try {
+            const updated = await stopContainer(Number(id));
+            setContainer(updated);
+            setRunning(updated.attributes["State"]["Running"] === true);
+        } catch (e: any) {
+            setError(e.message);
+        } finally {
+            setLoading(false);
+        }
     }
 
     async function handleDelete() {
-        await deleteContainer(Number(id));
-        navigate('/dashboard');
+        setLoading(true);
+        setError("");
+        try {
+            await deleteContainer(Number(id));
+            navigate('/dashboard');
+        } catch (e: any) {
+            setError(e.message);
+            setLoading(false);
+        }
     }
 
     if (!user || !container) {
@@ -57,6 +86,13 @@ function Container() {
                 <button className="action-button" onClick={async () => {await logout(); navigate('/login')}}>Log out</button>
             </nav>
             <h1>{container.attributes["Name"]}</h1>
+            {loading && <p>Loading...</p>}
+            {error && <p>{error}</p>}
+            <div className="container-buttons">
+                <button type="button" disabled={loading || running} onClick={() => handleStart()}>Start</button>
+                <button type="button" disabled={loading || !running} onClick={() => handleStop()}>Stop</button>
+                <button type="button" disabled={loading} onClick={() => handleDelete()}>Delete</button>
+            </div>
         </main>
     )
 }
