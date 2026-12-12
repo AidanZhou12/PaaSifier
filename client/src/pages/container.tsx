@@ -3,12 +3,14 @@ import { useParams, useNavigate } from 'react-router'
 import { type UserResponse, logout, getCurrentUser } from '../api/users';
 import { type ContainerResponse, getContainer, startContainer, stopContainer, deleteContainer } from '../api/containers';
 import { useState, useEffect } from 'react'
+const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
 
 function Container() {
     const { id } = useParams();
     const [user, setUser] = useState<UserResponse | null>(null);
     const [container, setContainer] = useState<ContainerResponse | null>(null);
     const [running, setRunning] = useState(false)
+    const [port, setPort] = useState("")
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
     const navigate = useNavigate();
@@ -21,14 +23,19 @@ function Container() {
             });
     }, [navigate]);
 
+    function applyContainer(c: ContainerResponse) {
+        setContainer(c);
+        setRunning(c.attributes["State"]["Running"] === true);
+        const ports = c.attributes["HostConfig"]["PortBindings"];
+        const firstKey = Object.keys(ports ?? {})[0];
+        setPort(firstKey ? ports[firstKey][0]["HostPort"] : "");
+    }
+
     useEffect(() => {
         if (!id) return;
         setLoading(true);
         getContainer(Number(id))
-            .then((c) => {
-                setContainer(c);
-                setRunning(c.attributes["State"]["Running"] === true);
-            })
+            .then(applyContainer)
             .catch((e) => setError(e.message))
             .finally(() => setLoading(false));
     }, [id]);
@@ -38,8 +45,7 @@ function Container() {
         setError("");
         try {
             const updated = await startContainer(Number(id));
-            setContainer(updated);
-            setRunning(updated.attributes["State"]["Running"] === true);
+            applyContainer(updated);
         } catch (e: any) {
             setError(e.message);
         } finally {
@@ -52,8 +58,7 @@ function Container() {
         setError("");
         try {
             const updated = await stopContainer(Number(id));
-            setContainer(updated);
-            setRunning(updated.attributes["State"]["Running"] === true);
+            applyContainer(updated);
         } catch (e: any) {
             setError(e.message);
         } finally {
@@ -107,8 +112,8 @@ function Container() {
                         <td>{container.attributes["ImageName"]}</td>
                     </tr>
                     <tr>
-                        <th>Created</th>
-                        <td>{container.attributes["Created"]}</td>
+                        <th>Link</th>
+                        <td>{port === "" ? "" : `http://${IP_ADDRESS}:${port}`}</td>
                     </tr>
                 </tbody>
             </table>
