@@ -8,6 +8,7 @@ function Container() {
     const { id } = useParams();
     const [user, setUser] = useState<UserResponse | null>(null);
     const [container, setContainer] = useState<ContainerResponse | null>(null);
+    const [running, setRunning] = useState(false)
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -20,7 +21,10 @@ function Container() {
 
     useEffect(() => {
         if (!id) return;
-        getContainer(Number(id)).then(setContainer);
+        getContainer(Number(id)).then((c) => {
+            setContainer(c);
+            setRunning(c.attributes["State"]["Running"] === "True");
+        });
     }, [id]);
 
     if (!user || !container) {
