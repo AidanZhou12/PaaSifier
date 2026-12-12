@@ -1,7 +1,7 @@
 import './pages.css'
 import { useParams, useNavigate } from 'react-router'
 import { type UserResponse, logout, getCurrentUser } from '../api/users';
-import { type ContainerResponse, getContainer } from '../api/containers';
+import { type ContainerResponse, getContainer, startContainer, stopContainer, deleteContainer } from '../api/containers';
 import { useState, useEffect } from 'react'
 
 function Container() {
@@ -26,6 +26,23 @@ function Container() {
             setRunning(c.attributes["State"]["Running"] === "True");
         });
     }, [id]);
+
+    async function handleStart() {
+        const updated = await startContainer(Number(id));
+        setContainer(updated);
+        setRunning(updated.attributes["State"]["Running"] === "True");
+    }
+
+    async function handleStop() {
+        const updated = await stopContainer(Number(id));
+        setContainer(updated);
+        setRunning(updated.attributes["State"]["Running"] === "True");
+    }
+
+    async function handleDelete() {
+        await deleteContainer(Number(id));
+        navigate('/dashboard');
+    }
 
     if (!user || !container) {
         return null;
