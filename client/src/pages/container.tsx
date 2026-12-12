@@ -93,6 +93,26 @@ function Container() {
                 <button type="button" disabled={loading || !running} onClick={() => handleStop()}>Stop</button>
                 <button type="button" disabled={loading} onClick={() => handleDelete()}>Delete</button>
             </div>
+            <table className="container-info-table">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Image</th>
+                        <th>Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <td>
+                        {container.attributes["State"]["Status"]}
+                    </td>
+                    <td>
+                        {container.attributes["ImageName"]}
+                    </td>
+                    <td>
+                        empty for now
+                    </td>
+                </tbody>
+            </table>
         </main>
     )
 }
