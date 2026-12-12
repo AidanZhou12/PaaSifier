@@ -28,9 +28,11 @@
     border: 1px solid white;
     border-radius: 0;
     cursor: pointer;
-    margin-right: auto;
 }
 
+.navbar-path:last-of-type {
+    margin-right: auto;
+}
 
 .action-button {
     background-color: black;
@@ -40,6 +42,7 @@
     text-align: center;
     text-decoration: none;
     border-radius: 0;
+    margin-left: auto;
 }
 
 .form-field label {
@@ -118,4 +121,26 @@
 
 .create-container-buttons button[type="button"] {
     background-color: red;
+}
+
+main h1 {
+    text-align: left;
+    padding: 0 1rem;
+}
+
+.container-header {
+    display: flex;
+    align-items: center;
+    padding: 0 1rem;
+}
+
+.container-header h1 {
+    margin: 0;
+    padding: 0;
+    flex: 1;
+}
+
+.container-header .container-buttons {
+    display: flex;
+    gap: 0.5rem;
 }

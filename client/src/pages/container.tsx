@@ -82,17 +82,19 @@ function Container() {
             <nav className="navbar">
                 <span>{user.username}</span>
                 <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
-                <button className="navbar-path" onClick={() => navigate(`/containers/${id}`)}>{container.attributes["Name"]}</button>
+                <button className="navbar-path" onClick={() => navigate(`/container/${id}`)}>{container.attributes["Name"]}</button>
                 <button className="action-button" onClick={async () => {await logout(); navigate('/login')}}>Log out</button>
             </nav>
-            <h1>{container.attributes["Name"]}</h1>
+            <div className="container-header">
+                <h1>{container.attributes["Name"]}</h1>
+                <div className="container-buttons">
+                    <button type="button" disabled={loading || running} onClick={() => handleStart()}>Start</button>
+                    <button type="button" disabled={loading || !running} onClick={() => handleStop()}>Stop</button>
+                    <button type="button" disabled={loading} onClick={() => handleDelete()}>Delete</button>
+                </div>
+            </div>
             {loading && <p>Loading...</p>}
             {error && <p>{error}</p>}
-            <div className="container-buttons">
-                <button type="button" disabled={loading || running} onClick={() => handleStart()}>Start</button>
-                <button type="button" disabled={loading || !running} onClick={() => handleStop()}>Stop</button>
-                <button type="button" disabled={loading} onClick={() => handleDelete()}>Delete</button>
-            </div>
             <table className="container-info-table">
                 <thead>
                     <tr>
@@ -102,15 +104,17 @@ function Container() {
                     </tr>
                 </thead>
                 <tbody>
-                    <td>
-                        {container.attributes["State"]["Status"]}
-                    </td>
-                    <td>
-                        {container.attributes["ImageName"]}
-                    </td>
-                    <td>
-                        empty for now
-                    </td>
+                    <tr>
+                        <td>
+                            {container.attributes["State"]["Status"]}
+                        </td>
+                        <td>
+                            {container.attributes["ImageName"]}
+                        </td>
+                        <td>
+                            empty for now
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </main>
