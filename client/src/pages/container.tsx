@@ -113,7 +113,7 @@ function Container() {
                     </tr>
                     <tr>
                         <th>Link</th>
-                        <td>{port === "" ? "" : <a href={`http://${IP_ADDRESS}:${port}`} target="_blank" rel="noreferrer">{`http://${IP_ADDRESS}:${port}`}</a>}</td>
+                        <td>{((port === "") || (!running)) ? "" : <a href={`http://${IP_ADDRESS}:${port}`} target="_blank" rel="noreferrer">{`http://${IP_ADDRESS}:${port}`}</a>}</td>
                     </tr>
                 </tbody>
             </table>
