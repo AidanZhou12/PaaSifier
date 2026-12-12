@@ -30,6 +30,10 @@
     cursor: pointer;
 }
 
+.navbar-path:first-of-type {
+    margin-right: -0.25rem;
+}
+
 .navbar-path:last-of-type {
     margin-right: auto;
 }
