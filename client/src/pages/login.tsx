@@ -10,8 +10,8 @@ function Login() {
     const navigate = useNavigate();
     return (
         <main>
-            <h1>Keep deploying with us</h1>
             <div className="login-page">
+            <h1>Keep deploying with us</h1>
                 <form className="login-form" onSubmit={async (e) => {
                     e.preventDefault();
                     setError('');

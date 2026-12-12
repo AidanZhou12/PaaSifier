@@ -38,6 +38,16 @@
     margin-right: auto;
 }
 
+.navbar > .action-button {
+    margin-left: auto;
+}
+
+.navbar-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
 .action-button {
     background-color: black;
     color: white;
@@ -46,7 +56,6 @@
     text-align: center;
     text-decoration: none;
     border-radius: 0;
-    margin-left: auto;
 }
 
 .form-field label {
@@ -99,6 +108,13 @@
     text-align: right;
 }
 
+.container-button {
+    background-color: white;
+    border: 1px solid white;
+    cursor: pointer;
+    padding: 0;
+}
+
 .create-container-button {
     width: 100%;
     text-align: left;
@@ -130,6 +146,23 @@
 main h1 {
     text-align: left;
     padding: 0 1rem;
+}
+
+.registration-page,
+.login-page {
+    text-align: center;
+}
+
+.registration-page > a,
+.login-page > a {
+    margin-top: 1rem;
+    display: inline-block;
+}
+
+.registration-page h1,
+.login-page h1 {
+    text-align: center;
+    padding: 0;
 }
 
 .container-header {

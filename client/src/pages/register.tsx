@@ -36,8 +36,8 @@ function Register() {
 
     return (
         <main>
-            <h1>Start deploying with us</h1>
             <div className="registration-page">
+            <h1>Start deploying with us</h1>
                 <form className="registration-form" onSubmit={handleSubmit}>
                     <div className="form-field">
                         <label>
