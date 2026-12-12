@@ -95,28 +95,24 @@ function Container() {
             </div>
             {loading && <p>Loading...</p>}
             {error && <p>{error}</p>}
+            <div className="container-info-wrapper">
             <table className="container-info-table">
-                <thead>
-                    <tr>
-                        <th>Status</th>
-                        <th>Image</th>
-                        <th>Link</th>
-                    </tr>
-                </thead>
                 <tbody>
                     <tr>
-                        <td>
-                            {container.attributes["State"]["Status"]}
-                        </td>
-                        <td>
-                            {container.attributes["ImageName"]}
-                        </td>
-                        <td>
-                            empty for now
-                        </td>
+                        <th>Status</th>
+                        <td>{container.attributes["State"]["Status"]}</td>
+                    </tr>
+                    <tr>
+                        <th>Image</th>
+                        <td>{container.attributes["ImageName"]}</td>
+                    </tr>
+                    <tr>
+                        <th>Created</th>
+                        <td>{container.attributes["Created"]}</td>
                     </tr>
                 </tbody>
             </table>
+            </div>
         </main>
     )
 }

@@ -144,3 +144,38 @@ main h1 {
     display: flex;
     gap: 0.5rem;
 }
+
+.container-header .container-buttons button {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.container-header .container-buttons button:last-child {
+    background-color: red;
+    color: white;
+    border-color: red;
+}
+
+.container-info-wrapper {
+    margin-top: 12vh;
+    border-top: 1px solid black;
+    border-bottom: 1px solid black;
+}
+
+.container-info-table {
+    border-collapse: collapse;
+    margin: 0 1rem;
+}
+
+.container-info-table th,
+.container-info-table td {
+    padding: 0.75rem 1rem 0.75rem 0;
+    text-align: left;
+    font-weight: normal;
+}
+
+.container-info-table th {
+    font-weight: bold;
+    white-space: nowrap;
+}
