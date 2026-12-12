@@ -4,6 +4,7 @@ import { getContainers } from '../api/containers'
 import { type ContainerResponse } from '../api/containers'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
+const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
 
 function Dashboard() {
     const [user, setUser] = useState<UserResponse | null>(null);
@@ -60,7 +61,15 @@ function Dashboard() {
                                 </button>
                             </td>
                             <td>{container.attributes["State"]["Status"]}</td>
-                            <td>URL</td>
+                            <td>{(() => {
+                                const running = container.attributes["State"]["Running"] === true;
+                                const ports = container.attributes["HostConfig"]["PortBindings"];
+                                const firstKey = Object.keys(ports ?? {})[0];
+                                const port = firstKey ? ports[firstKey][0]["HostPort"] : "";
+                                if (!running || port === "") return "";
+                                const url = `http://${IP_ADDRESS}:${port}`;
+                                return <a href={url} target="_blank" rel="noreferrer">URL</a>;
+                            })()}</td>
                         </tr>
                     ))}
                 </tbody>
