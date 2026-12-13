@@ -1,0 +1,83 @@
+# AGENTS.md
+
+This file provides guidance to agents when working with code in this repository.
+
+## Stack
+
+- **Backend**: Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Podman SDK — managed by `uv` (not pip/poetry)
+- **Frontend**: React 19, TypeScript 7, Vite 8, React Router 8 — no test framework present
+- **Database**: PostgreSQL via `psycopg` (v3, asyncpg-style DSN: `postgresql+psycopg://`)
+- **Container runtime**: Podman (not Docker) — accessed via Unix socket `/run/user/1000/podman/podman.sock`
+
+## Commands
+
+### Backend (run from `backend/`)
+```bash
+uv run fastapi dev src/backend/main.py          # dev server
+uv run alembic upgrade head                      # apply migrations
+uv run alembic revision --autogenerate -m "msg"  # generate migration
+```
+> No test suite exists yet. `pyproject.toml` has no test tool configured.
+
+### Frontend (run from `client/`)
+```bash
+npm run dev      # Vite dev server → http://localhost:5173
+npm run build    # tsc -b && vite build
+npm run lint     # oxlint (not eslint)
+```
+
+### Full stack
+```bash
+podman compose up --build   # or docker compose
+```
+Compose runs migrations automatically before starting the backend (`alembic upgrade head && fastapi run`).
+
+## Critical Patterns
+
+### Alembic requires `prepend_sys_path = src`
+`alembic.ini` sets `prepend_sys_path = src`, so Alembic can resolve `from backend.database import Base`. All `uv run alembic` commands **must be run from `backend/`**.
+
+### Alembic `env.py` reads `DATABASE_URL` from env — not `alembic.ini`
+`sqlalchemy.url` in `alembic.ini` is intentionally blank; `env.py` sets it from `os.environ["DATABASE_URL"]`. A `.env` file (or exported env var) is required for local migration commands.
+
+### `import backend.models` must stay in `alembic/env.py`
+The `# noqa: F401` import of `models` in [`env.py`](backend/alembic/env.py) is load-bearing — it registers all ORM models on `Base.metadata` for autogenerate to work. Do not remove it.
+
+### After mutating a JSONB column, call `flag_modified()`
+SQLAlchemy cannot detect in-place mutations to `JSONB` dicts. All container attribute updates must call `flag_modified(container, "attributes")` before `db.commit()` — see [`containers.py`](backend/src/backend/routers/containers.py).
+
+### Auth: access token is in-memory only (not persisted)
+The access token is stored in a module-level variable in [`client/src/api/users.ts`](client/src/api/users.ts). It is lost on page refresh; the client auto-refreshes via the HttpOnly `refresh_token` cookie. All authenticated API calls go through the `request()` helper which handles 401 → refresh → retry automatically.
+
+### Refresh token uses token-family rotation with reuse detection
+Reusing a refresh token outside the 10-second grace window revokes the **entire family** (theft signal). Logic lives in [`auth.py`](backend/src/backend/auth.py).
+
+### Container attributes are raw Podman `attrs` stored as JSONB
+The `Container.attributes` column stores the full Podman container inspect dict. Consumers access nested keys directly: `attributes["Id"]`, `attributes["State"]["Status"]`, `attributes["HostConfig"]["PortBindings"]`.
+
+## Code Style
+
+### Backend
+- Use `Annotated[T, Depends(...)]` for all FastAPI dependency injection
+- Schemas use Pydantic `Annotated` type aliases for validated fields (e.g. `AlphanumericUsername`, `ContainerName`)
+- Models use SQLAlchemy 2 `Mapped[T]` / `mapped_column()` style — not `Column()` directly on class
+- `load_dotenv()` is called at module level in every file that reads env vars
+- Password hashing uses `hashlib.sha256` + `hmac.compare_digest` for constant-time comparison
+
+### Frontend
+- Linter is **oxlint** (config: [`client/.oxlintrc.json`](client/.oxlintrc.json)), not ESLint
+- TypeScript uses `verbatimModuleSyntax` — use `import type` for type-only imports
+- `noUnusedLocals` and `noUnusedParameters` are enforced by `tsc`
+- API calls all go through `request<T>()` in `api/users.ts` — do not call `fetch()` directly
+- `VITE_API_URL` and `VITE_IP_ADDRESS` are the only env vars consumed by the client (injected at build time as Vite args in Compose)
+
+## Environment Variables
+
+| Variable | Where used | Notes |
+|---|---|---|
+| `DATABASE_URL` | backend | Must use `postgresql+psycopg://` driver prefix |
+| `JWT_SECRET` | backend | Required at startup; raises `ValueError` if missing |
+| `CORS_ORIGINS` | backend | Comma-separated; defaults to `http://localhost:5173` |
+| `COOKIE_SECURE` | backend | Defaults `true`; set to `false` for HTTP-only local dev |
+| `VITE_API_URL` | client build | Injected as build arg in Compose |
+| `VITE_IP_ADDRESS` | client build | Used to construct container port links in the UI |
