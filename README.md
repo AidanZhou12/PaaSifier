@@ -5,7 +5,7 @@
 This platform turns container image reference and turns them into live apps running on my IBM Cloud virtual server instance
 
 ## How it works
-![Workflow](https://drive.google.com/file/d/1TrnrtH3dZkkMs668isISh4Oht32eh3C3/view?usp=drive_link)
+![Workflow](assets/Workflow.png)
 - Frontend and backend containers run on my server with a Supabase PostgreSQL database for user and general container information
 - The frontend will call my backend API to interact with containers
 - Start, stop, delete, and manage all of your containers that run on my server
