@@ -38,8 +38,10 @@ class ContainerBase(BaseModel):
 class ContainerCreate(ContainerBase):
     name: ContainerName
     image: str
+    envs: dict
 
 class ContainerResponse(ContainerBase):
     id: int
     user_id: int
+    envs: dict
     attributes: dict

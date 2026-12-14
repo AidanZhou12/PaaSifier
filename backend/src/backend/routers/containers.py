@@ -23,21 +23,16 @@ def create_container(
     user: Annotated[models.User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)]
 ):
-    """Pull an image and create a Podman container for the current user.
-
-    Checks that no container with the given name already exists, pulls the
-    image, creates the container with all ports published, and persists the
-    container record to the database linked to the authenticated user.
-    """
     with PodmanClient.from_env() as client:
         if client.containers.exists(cont.name):
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That name is taken")
 
         try:
             client.images.pull(cont.image)
-            container = client.containers.create(image=cont.image, name=cont.name, publish_all_ports=True)
+            container = client.containers.create(image=cont.image, name=cont.name, environment=cont.envs, publish_all_ports=True)
             new_container = models.Container(
                 user_id = user.id,
+                envs = cont.envs,
                 attributes = container.attrs,
             )
             db.add(new_container)
@@ -59,10 +54,6 @@ def start_container(
     user: Annotated[models.User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)]
 ):
-    """Starts an instance of the container specified by the user.
-
-    Checks that the container exists, makes sure it belongs to the user, and updates the attributes in the database.
-    """
     container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
 
     if not container:
@@ -99,11 +90,6 @@ def get_containers(
     user: Annotated[models.User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)]
 ):
-    """Gets the containers owned by the authenticated user
-
-    Checks that the containers exist and belong to the user.
-    """
-
     containers = db.execute(select(models.Container).where(models.Container.user_id == user.id)).scalars().all()
     return containers
 
@@ -118,10 +104,6 @@ def delete_container(
     user: Annotated[models.User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)]
 ):
-    """Deletes container owned by authenticated user
-
-    Checks that the container exists and belongs to the user.
-    """
     container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
 
     if not container:
@@ -153,12 +135,6 @@ def stop_container(
     user: Annotated[models.User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)]
 ):
-    """Stops an instance of the container specified by the user.
-
-    Checks that the container exists, makes sure it belongs to the user, and updates the attributes in the database.
-
-    If container is already stopped then this does nothing.
-    """
     container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
 
     if not container:
@@ -196,11 +172,6 @@ def get_container(
     user: Annotated[models.User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)]
 ):
-    """Gets the container owned by the authenticated user
-
-    Checks that the container exists and belongs to the user.
-    """
-
     container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
 
     if not container:
