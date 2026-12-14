@@ -16,7 +16,7 @@ function Create() {
         e.preventDefault();
         setLoading(true)
         try {
-            await createContainer({name, image});
+            await createContainer({name, image, envs : {}});
             navigate("/dashboard");
             setError("")
         }
