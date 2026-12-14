@@ -13,11 +13,13 @@ export function validateContainerName(name: string): string | null {
 export interface ContainerCreate {
     name: string;
     image: string;
+    envs: Record<string, string>;
 }
 
 export interface ContainerResponse {
     id: number;
     user_id: number;
+    envs: Record<string, string>;
     attributes: Record<string, any>;
 }
 
