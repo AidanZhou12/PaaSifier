@@ -8,6 +8,7 @@ import { ApiError } from '../api/users'
 function Create() {
     const [name, setName] = useState("")
     const [image, setImage] = useState("")
+    const [envs, setEnvs] = useState<Record<string, string>>({})
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
     const navigate = useNavigate()
