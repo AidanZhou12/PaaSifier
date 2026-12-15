@@ -8,6 +8,7 @@ from typing import Annotated
 from backend.schemas import ContainerBase, ContainerCreate, ContainerResponse
 from backend.auth import get_current_user
 from podman import PodmanClient
+from podman.errors.exceptions import APIError, ImageNotFound
 
 router = APIRouter()
 
@@ -39,8 +40,10 @@ def create_container(
             db.commit()
             db.refresh(new_container)
             return new_container
-        except:
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Container could not be created")
+        except ImageNotFound:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Image not found on Podman service")
+        except APIError as e:
+            raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 
 @router.post(
     "/{id}/start",
