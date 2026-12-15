@@ -116,12 +116,10 @@ def delete_container(
 
     container_id = container.attributes["Id"]
 
-    try:
-        with PodmanClient.from_env() as client:
+    with PodmanClient.from_env() as client:
+        if client.containers.exists(container_id):
             victim = client.containers.get(container_id)
             victim.remove(force=True)
-    except:
-        raise HTTPException(status_code=HTTP_400_BAD_REQUEST, detail="Container could not be deleted")
 
     db.delete(container)
     db.commit()
