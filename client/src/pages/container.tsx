@@ -78,8 +78,27 @@ function Container() {
         }
     }
 
-    if (!user || !container) {
+    if (!user || (!container && !error && loading)) {
         return null;
+    }
+
+    if (!container) {
+        return (
+            <main>
+                <nav className="navbar">
+                    <span>{user!.username}</span>
+                    <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
+                    <button className="action-button" onClick={async () => { await logout(); navigate('/login'); }}>Log out</button>
+                </nav>
+                {error && <p>{error}</p>}
+                <p>This container no longer exists on the Podman service. Would you like to delete it?</p>
+                <div className="container-header">
+                    <div className="container-buttons">
+                        <button type="button" disabled={loading} onClick={() => handleDelete()}>Delete</button>
+                    </div>
+                </div>
+            </main>
+        );
     }
 
     return (
