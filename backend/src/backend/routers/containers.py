@@ -8,7 +8,7 @@ from typing import Annotated
 from backend.schemas import ContainerBase, ContainerCreate, ContainerResponse
 from backend.auth import get_current_user
 from podman import PodmanClient
-from podman.errors.exceptions import APIError, ImageNotFound
+from podman.errors.exceptions import APIError, ImageNotFound, NotFound
 
 router = APIRouter()
 
@@ -181,6 +181,20 @@ def get_container(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
     if container.user_id != user.id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That container does not belong to you")
+
+    try:
+        with PodmanClient.from_env() as client:
+            updated = client.containers.get(container.attributes["Id"])
+    
+    except NotFound:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found on Podman service")
+    except APIError as e:
+        raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+    container.attributes = updated.attrs
+    flag_modified(container, "attributes")
+    db.commit()
+    db.refresh(container)
 
     return container
 
