@@ -45,7 +45,6 @@ function Create() {
     return (
         <main>
             <h1>New Container</h1>
-            {error && <p className="error">{error}</p>}
             <form className="create-container-form" onSubmit={handleSubmit}>
                 <div className="form-field">
                     <label>
@@ -86,6 +85,7 @@ function Create() {
                     <button type="button" disabled={loading} onClick={() => navigate("/dashboard")}>Cancel</button>
                     <button type="submit" disabled={loading}>Create</button>
                 </div>
+                {error && <p className="error">{error}</p>}
             </form>
         </main>
     )

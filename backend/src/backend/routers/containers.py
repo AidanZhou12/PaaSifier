@@ -43,7 +43,7 @@ def create_container(
         except ImageNotFound:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Image not found on Podman service")
         except APIError as e:
-            raise HTTPException(status_code=e.status_code, detail=str(e))
+            raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 
 @router.post(
     "/{id}/start",
