@@ -28,7 +28,7 @@ jobs:
             git pull origin main
 
             cd /home/ubuntu/PaaSifier/backend
-            uv run alembic upgrade head
+            /home/ubuntu/.local/bin/uv run alembic upgrade head
 
             sudo systemctl reload-or-restart psfr-backend
 
@@ -62,7 +62,7 @@ jobs:
             git pull origin main
 
             cd /home/ubuntu/PaaSifier/backend
-            uv run alembic upgrade head
+            /home/ubuntu/.local/bin/uv run alembic upgrade head
 
             sudo systemctl reload-or-restart psfr-backend
 
