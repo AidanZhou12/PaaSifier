@@ -1,0 +1,74 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Deploy
+        run: |
+          ssh ubuntu@${{ secrets.SSH_HOST }} bash << 'EOF'
+            set -e
+
+            cd /home/ubuntu/PaaSifier
+            git pull origin main
+
+            cd /home/ubuntu/PaaSifier/backend
+            uv run alembic upgrade head
+
+            sudo systemctl reload-or-restart psfr-backend
+
+            cd /home/ubuntu/PaaSifier/client
+            npm ci
+            VITE_API_URL=${{ secrets.VITE_API_URL }} VITE_IP_ADDRESS=${{ secrets.VITE_IP_ADDRESS }} npm run build
+
+            sudo systemctl reload nginx
+          EOF
+
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    environment: production
+    needs: deploy-staging
+
+    steps:
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Deploy
+        run: |
+          ssh ubuntu@${{ secrets.SSH_HOST }} bash << 'EOF'
+            set -e
+
+            cd /home/ubuntu/PaaSifier
+            git pull origin main
+
+            cd /home/ubuntu/PaaSifier/backend
+            uv run alembic upgrade head
+
+            sudo systemctl reload-or-restart psfr-backend
+
+            cd /home/ubuntu/PaaSifier/client
+            npm ci
+            VITE_API_URL=${{ secrets.VITE_API_URL }} VITE_IP_ADDRESS=${{ secrets.VITE_IP_ADDRESS }} npm run build
+
+            sudo systemctl reload nginx
+          EOF
