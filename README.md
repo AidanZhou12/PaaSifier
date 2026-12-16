@@ -12,7 +12,7 @@ This platform turns container image reference and turns them into live apps runn
 
 ## How to use
 
-Visit the [site](http://52.116.203.29:5173) and create an account. Create and manage your containers using my UI. Running containers with exposed ports will have links on the site to click and see your app live.
+Visit the [site](http://52.116.203.29) and create an account. Create and manage your containers using my UI. Running containers with exposed ports will have links on the site to click and see your app live.
 
 ## Contributors
 
