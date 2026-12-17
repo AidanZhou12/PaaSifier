@@ -1,0 +1,11 @@
+$kind: http-request
+id: ea304ee659c6b5474bbb72c5
+name: Get Container Logs
+method: GET
+url: '{{base_url}}/containers/1/logs?since=0'
+queryParams:
+  - key: since
+    value: '0'
+headers:
+  - key: Content-Type
+    value: ' application/json'
