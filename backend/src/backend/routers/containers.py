@@ -184,8 +184,12 @@ def get_container_logs(
     try:
         with PodmanClient.from_env() as client:
             target = client.containers.get(container.attributes["Id"])
-            log_lines = list(target.logs(stdout=True, stderr=True, timestamps=True, stream=True, since=since))
-        return [line.rstrip("\n") for line in log_lines]
+            result = target.logs(stdout=True, stderr=True, timestamps=True, since=since)
+        if isinstance(result, bytes):
+            raw_lines = result.decode().splitlines()
+        else:
+            raw_lines = [chunk.decode() for chunk in result]
+        return [line.rstrip("\n") for line in raw_lines]
     except NotFound:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found on Podman service")
     except APIError as e:
