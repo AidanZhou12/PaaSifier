@@ -162,6 +162,40 @@ def stop_container(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Container could not be stopped")
 
 @router.get(
+    "/{id}/logs",
+    response_model=list[str],
+    status_code=status.HTTP_200_OK,
+    summary="Get container logs",
+    description="Returns all logs for the specified container. Pass 'since' as a Unix timestamp (seconds) to fetch only new lines since that time. Requires a valid Bearer token.",
+)
+def get_container_logs(
+    id: int,
+    user: Annotated[models.User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+    since: int = 0,
+):
+    container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
+
+    if not container:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
+    if container.user_id != user.id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That container does not belong to you")
+
+    try:
+        with PodmanClient.from_env() as client:
+            target = client.containers.get(container.attributes["Id"])
+            result = target.logs(stdout=True, stderr=True, timestamps=True, since=since)
+        if isinstance(result, bytes):
+            raw_lines = result.decode().splitlines()
+        else:
+            raw_lines = [chunk.decode() for chunk in result]
+        return [line.rstrip("\n") for line in raw_lines]
+    except NotFound:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found on Podman service")
+    except APIError as e:
+        raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+@router.get(
     "/{id}",
     response_model=ContainerResponse,
     status_code=status.HTTP_200_OK,

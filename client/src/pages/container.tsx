@@ -1,9 +1,11 @@
 import './pages.css'
 import { useParams, useNavigate } from 'react-router'
 import { type UserResponse, logout, getCurrentUser } from '../api/users';
-import { type ContainerResponse, getContainer, startContainer, stopContainer, deleteContainer } from '../api/containers';
+import { type ContainerResponse, getContainer, startContainer, stopContainer, deleteContainer, getContainerLogs } from '../api/containers';
 import { useState, useEffect } from 'react'
 const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
+
+type Tab = "overview" | "logs";
 
 function Container() {
     const { id } = useParams();
@@ -13,6 +15,11 @@ function Container() {
     const [port, setPort] = useState("")
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
+    const [activeTab, setActiveTab] = useState<Tab>("overview")
+    const [logs, setLogs] = useState<string[]>([])
+    const [lastFetched, setLastFetched] = useState<number | null>(null)
+    const [logsLoading, setLogsLoading] = useState(false)
+    const [logsError, setLogsError] = useState("")
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -39,6 +46,32 @@ function Container() {
             .catch((e) => setError(e.message))
             .finally(() => setLoading(false));
     }, [id]);
+
+    useEffect(() => {
+        if (activeTab === "logs" && lastFetched === null) {
+            fetchLogs();
+        }
+    }, [activeTab]);
+
+    async function fetchLogs() {
+        setLogsLoading(true);
+        setLogsError("");
+        try {
+            if (lastFetched === null) {
+                const lines = await getContainerLogs(Number(id));
+                setLogs(lines);
+                setLastFetched(Math.floor(Date.now() / 1000));
+            } else {
+                const lines = await getContainerLogs(Number(id), lastFetched);
+                setLogs(prev => [...prev, ...lines]);
+                setLastFetched(Math.floor(Date.now() / 1000));
+            }
+        } catch (e: any) {
+            setLogsError(e.message);
+        } finally {
+            setLogsLoading(false);
+        }
+    }
 
     async function handleStart() {
         setLoading(true);
@@ -112,30 +145,53 @@ function Container() {
             <div className="container-header">
                 <h1>{container.attributes["Name"]}</h1>
                 <div className="container-buttons">
-                    <button type="button" disabled={loading || running} onClick={() => handleStart()}>Start</button>
-                    <button type="button" disabled={loading || !running} onClick={() => handleStop()}>Stop</button>
-                    <button type="button" disabled={loading} onClick={() => handleDelete()}>Delete</button>
+                    {activeTab === "overview" && (<>
+                        <button type="button" disabled={loading || running} onClick={() => handleStart()}>Start</button>
+                        <button type="button" disabled={loading || !running} onClick={() => handleStop()}>Stop</button>
+                        <button type="button" className="delete-button" disabled={loading} onClick={() => handleDelete()}>Delete</button>
+                    </>)}
+                    {activeTab === "logs" && (
+                        <button type="button" className="refresh-button" disabled={logsLoading} onClick={() => fetchLogs()}>Refresh</button>
+                    )}
                 </div>
             </div>
             {loading && <p>Loading...</p>}
             {error && <p>{error}</p>}
-            <div className="container-info-wrapper">
-            <table className="container-info-table">
-                <tbody>
-                    <tr>
-                        <th>Status</th>
-                        <td>{container.attributes["State"]["Status"]}</td>
-                    </tr>
-                    <tr>
-                        <th>Image</th>
-                        <td>{container.attributes["ImageName"]}</td>
-                    </tr>
-                    <tr>
-                        <th>Link</th>
-                        <td>{((port === "") || (!running)) ? "" : <a href={`http://${IP_ADDRESS}:${port}`} target="_blank" rel="noreferrer">{`http://${IP_ADDRESS}:${port}`}</a>}</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div className="container-body">
+                <nav className="container-sidebar">
+                    <button className={`sidebar-tab${activeTab === "overview" ? " active" : ""}`} onClick={() => setActiveTab("overview")}>Overview</button>
+                    <button className={`sidebar-tab${activeTab === "logs" ? " active" : ""}`} onClick={() => setActiveTab("logs")}>Logs</button>
+                </nav>
+                <div className="container-tab-content">
+                    {activeTab === "overview" && (
+                        <table className="container-info-table">
+                            <tbody>
+                                <tr>
+                                    <th>Status</th>
+                                    <td>{container.attributes["State"]["Status"]}</td>
+                                </tr>
+                                <tr>
+                                    <th>Image</th>
+                                    <td>{container.attributes["ImageName"]}</td>
+                                </tr>
+                                <tr>
+                                    <th>Link</th>
+                                    <td>{((port === "") || (!running)) ? "" : <a href={`http://${IP_ADDRESS}:${port}`} target="_blank" rel="noreferrer">{`http://${IP_ADDRESS}:${port}`}</a>}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    )}
+                    {activeTab === "logs" && (
+                        <div className="log-panel">
+                            {logsError && <p>{logsError}</p>}
+                            {logsLoading && <p>Loading...</p>}
+                            {!logsLoading && logs.length === 0 && <p>No logs yet.</p>}
+                            {logs.map((line, i) => (
+                                <div key={i}>{line}</div>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </div>
         </main>
     )

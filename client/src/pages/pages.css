@@ -192,7 +192,7 @@ main h1 {
     cursor: pointer;
 }
 
-.container-header .container-buttons button:last-child {
+.container-header .container-buttons button.delete-button {
     background-color: red;
     color: white;
     border-color: red;
@@ -263,4 +263,62 @@ main h1 {
 .env-add:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+}
+
+.container-body {
+    display: flex;
+    height: calc(100vh - 7rem);
+}
+
+.container-sidebar {
+    display: flex;
+    flex-direction: column;
+    width: 10rem;
+    border-right: 1px solid black;
+    padding-top: 1rem;
+    flex-shrink: 0;
+}
+
+.sidebar-tab {
+    background: none;
+    border: none;
+    text-align: left;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    border-left: 3px solid transparent;
+}
+
+.sidebar-tab.active {
+    font-weight: bold;
+    border-left-color: black;
+}
+
+.sidebar-tab:hover:not(.active) {
+    background-color: #f0f0f0;
+}
+
+.container-tab-content {
+    flex: 1;
+    padding: 1.5rem;
+    overflow: auto;
+}
+
+.refresh-button {
+    background-color: #0066cc;
+    color: white;
+    border-color: #0066cc;
+}
+
+.refresh-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.log-panel {
+    font-family: monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-all;
 }
