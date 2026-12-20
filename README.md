@@ -8,7 +8,7 @@ This platform turns container image reference and turns them into live apps runn
 ![Workflow](assets/Workflow.png)
 - Frontend and backend containers run on my server with a Supabase PostgreSQL database for user and general container information
 - The frontend will call my backend API to interact with containers
-- Start, stop, delete, and manage all of your containers that run on my server
+- Start, stop, and delete any of your containers that are running on my server
 
 ## How to use
 
