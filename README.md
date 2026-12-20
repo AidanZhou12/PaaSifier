@@ -24,4 +24,4 @@ Visit the [site](http://52.116.203.29) and create an account. Create and manage 
 
 ## Contact
 
-Feel free to reach me via email at aidan2006@tamu.edu if you want to talk about something related to this project
+Feel free to reach me via email at [aidan2006@tamu.edu](mailto:aidan2006@tamu.edu) if you want to talk about something related to this project
