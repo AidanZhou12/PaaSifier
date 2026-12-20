@@ -46,3 +46,10 @@ export function stopContainer(id: number): Promise<ContainerResponse> {
 export function getContainer(id: number): Promise<ContainerResponse> {
     return request("GET", `/containers/${id}`, undefined, "Failed to load container")
 }
+
+export function getContainerLogs(id: number, since?: number): Promise<string[]> {
+    const url = since !== undefined
+        ? `/containers/${id}/logs?since=${since}`
+        : `/containers/${id}/logs`;
+    return request<string[]>("GET", url, undefined, "Failed to load container logs")
+}
