@@ -8,6 +8,7 @@ import { ApiError } from '../api/users'
 function Create() {
     const [name, setName] = useState("")
     const [image, setImage] = useState("")
+    const [port, setPort] = useState("")
     const [envRows, setEnvRows] = useState<{ key: string; value: string }[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
@@ -30,7 +31,7 @@ function Create() {
         setLoading(true)
         try {
             const envs = Object.fromEntries(envRows.map(r => [r.key, r.value]))
-            await createContainer({ name, image, envs })
+            await createContainer({ name, image, envs, port: port ? Number(port) : undefined })
             navigate("/dashboard")
             setError("")
         }
@@ -56,6 +57,21 @@ function Create() {
                     <label>
                         Image
                         <input type="text" value={image} onChange={(e) => setImage(e.target.value)} disabled={loading} placeholder="docker.io/namespace/repository:tag"/>
+                    </label>
+                </div>
+                <div className="form-field">
+                    <label>
+                        Listening Port
+                        <input
+                            type="number"
+                            value={port}
+                            onChange={(e) => setPort(e.target.value)}
+                            disabled={loading}
+                            min={1}
+                            max={65535}
+                            step={1}
+                            placeholder="Optional"
+                        />
                     </label>
                 </div>
                 <div className="form-field">
