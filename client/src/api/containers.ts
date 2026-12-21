@@ -14,6 +14,7 @@ export interface ContainerCreate {
     name: string;
     image: string;
     envs: Record<string, string>;
+    port?: number;
 }
 
 export interface ContainerResponse {

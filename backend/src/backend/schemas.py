@@ -39,6 +39,7 @@ class ContainerCreate(ContainerBase):
     name: ContainerName
     image: str
     envs: dict
+    port: Annotated[int, Field(ge=1, le=65535)] | None = None
 
 class ContainerResponse(ContainerBase):
     id: int
