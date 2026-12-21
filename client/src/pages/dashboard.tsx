@@ -25,7 +25,7 @@ function Dashboard() {
         getContainers()
         .then(setContainers)
         setLoading(false)
-    }, [containers])
+    }, [])
 
     if (!user) {
         return null;
