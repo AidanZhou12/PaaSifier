@@ -30,7 +30,8 @@ def create_container(
 
         try:
             client.images.pull(cont.image)
-            container = client.containers.create(image=cont.image, name=cont.name, environment=cont.envs, publish_all_ports=True)
+            ports = {f"{cont.port}/tcp": None} if cont.port else None
+            container = client.containers.create(image=cont.image, name=cont.name, environment=cont.envs, ports=ports)
             new_container = models.Container(
                 user_id = user.id,
                 envs = cont.envs,
