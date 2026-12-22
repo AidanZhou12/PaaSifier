@@ -42,3 +42,38 @@ def get_networks(
 ):
     networks = db.execute(select(models.Network).where(models.Network.user_id == user.id)).scalars().all()
     return networks
+
+@router.post(
+    "",
+    response_model=NetworkResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a network",
+    description="Creates a named bridge network owned by the authenticated user. Requires a valid Bearer token.",
+)
+def create_network(
+    net: NetworkCreate,
+    user: Annotated[models.User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)]
+):
+    with PodmanClient.from_env() as client:
+        if client.networks.exists(net.name):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That name is taken")
+
+        try:
+            network = client.networks.create(name=net.name, driver="bridge", dns_enabled=True)
+        except APIError as e:
+            raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+        new_network = models.Network(
+            user_id = user.id,
+            attributes = network.attrs,
+        )
+        try:
+            db.add(new_network)
+            db.commit()
+        except Exception:
+            db.rollback()
+            network.remove()
+            raise
+        db.refresh(new_network)
+        return new_network

@@ -1,0 +1,11 @@
+$kind: http-request
+id: d8874e0beb2da2d0f92ac87a
+name: Create Network
+method: POST
+url: '{{base_url}}/networks'
+body:
+  type: json
+  content: '{"name": "testnetwork"}'
+headers:
+  - key: Content-Type
+    value: application/json
