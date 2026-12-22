@@ -13,3 +13,7 @@ export interface NetworkResponse {
 export function getNetworks(): Promise<NetworkResponse[]> {
     return request<NetworkResponse[]>('GET', "/networks", undefined, "Failed to load networks")
 }
+
+export function createNetwork(network: NetworkCreate): Promise<NetworkResponse> {
+    return request<NetworkResponse>("POST", "/containers", network, "Failed to create container")
+}
