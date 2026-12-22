@@ -2,6 +2,7 @@ import './pages.css'
 import { getCurrentUser, logout, type UserResponse } from '../api/users'
 import { getContainers } from '../api/containers'
 import { type ContainerResponse } from '../api/containers'
+import { getNetworks, type NetworkResponse } from '../api/networks'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
@@ -9,6 +10,7 @@ const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
 function Dashboard() {
     const [user, setUser] = useState<UserResponse | null>(null);
     const [containers, setContainers] = useState<ContainerResponse[]>([])
+    const [networks, setNetworks] = useState<NetworkResponse[]>([])
     const [loading, setLoading] = useState(false)
     const navigate = useNavigate();
 
@@ -24,6 +26,8 @@ function Dashboard() {
         setLoading(true)
         getContainers()
         .then(setContainers)
+        getNetworks()
+        .then(setNetworks)
         setLoading(false)
     }, [])
 
@@ -75,6 +79,26 @@ function Dashboard() {
                 </tbody>
             </table>
             <button className="create-container-button" type="button" onClick={() => navigate("/container/create")}>+ New</button>
+            <h2>Networks</h2>
+            <table className="containers-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Gateway</th>
+                        <th>Subnet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {networks.map((network) => (
+                        <tr key={network.id}>
+                            <td>{network.attributes["name"]}</td>
+                            <td>{network.attributes["subnets"]?.[0]?.["gateway"]}</td>
+                            <td>{network.attributes["subnets"]?.[0]?.["subnet"]}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+            <button className="create-container-button" type="button" onClick={() => console.log("This does nothing")}>+ New</button>
         </main>
     )
 }
