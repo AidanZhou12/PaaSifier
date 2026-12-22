@@ -59,7 +59,7 @@ The `Container.attributes` column stores the full Podman container inspect dict.
 
 ### Backend
 - Use `Annotated[T, Depends(...)]` for all FastAPI dependency injection
-- Schemas use Pydantic `Annotated` type aliases for validated fields (e.g. `AlphanumericUsername`, `PodmanName`)
+- Schemas use Pydantic `Annotated` type aliases for validated fields (e.g. `AlphanumericUsername`, `ContainerName`)
 - Models use SQLAlchemy 2 `Mapped[T]` / `mapped_column()` style — not `Column()` directly on class
 - `load_dotenv()` is called at module level in every file that reads env vars
 - Password hashing uses `hashlib.sha256` + `hmac.compare_digest` for constant-time comparison

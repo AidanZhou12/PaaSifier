@@ -27,7 +27,7 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
     user: UserResponse
 
-PodmanName = Annotated[
+ContainerName = Annotated[
     str,
     Field(min_length=1, pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"),
 ]
@@ -36,25 +36,13 @@ class ContainerBase(BaseModel):
     pass
 
 class ContainerCreate(ContainerBase):
-    name: PodmanName
+    name: ContainerName
     image: str
     envs: dict
     port: Annotated[int, Field(ge=1, le=65535)] | None = None
-    network_id: int | None = None
 
 class ContainerResponse(ContainerBase):
     id: int
     user_id: int
     envs: dict
-    attributes: dict
-
-class NetworkBase(BaseModel):
-    pass
-
-class NetworkCreate(NetworkBase):
-    name: PodmanName
-
-class NetworkResponse(NetworkBase):
-    id: int
-    user_id: int
     attributes: dict
