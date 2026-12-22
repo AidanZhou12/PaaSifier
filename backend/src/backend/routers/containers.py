@@ -1,11 +1,11 @@
-from fastapi import Cookie, Depends, APIRouter, Response, status, HTTPException
+from fastapi import Depends, Response, status, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 from backend.database import get_db
 from backend import models
 from typing import Annotated
-from backend.schemas import ContainerBase, ContainerCreate, ContainerResponse
+from backend.schemas import ContainerCreate, ContainerResponse
 from backend.auth import get_current_user
 from podman import PodmanClient
 from podman.errors.exceptions import APIError, ImageNotFound, NotFound
