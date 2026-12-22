@@ -24,3 +24,4 @@ app.add_middleware(
 
 app.include_router(users.router, prefix="/users", tags=["users"])
 app.include_router(containers.router, prefix="/containers", tags=["containers"])
+app.include_router(networks.router, prefix="/networks", tags=["networks"])
