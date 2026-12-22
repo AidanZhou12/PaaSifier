@@ -26,6 +26,13 @@ class RefreshToken(Base):
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+container_network = Table(
+    "container_network",
+    Base.metadata,
+    Column("container_id", ForeignKey("container.id", ondelete="CASCADE"), primary_key=True),
+    Column("network_id", ForeignKey("network.id", ondelete="CASCADE"), primary_key=True),
+)
+
 class Container(Base):
     __tablename__ = "container"
 
@@ -33,3 +40,12 @@ class Container(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
     envs: Mapped[dict] = mapped_column(JSONB, nullable=True)
     attributes: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    networks: Mapped[list["Network"]] = relationship(secondary=container_network, back_populates="containers")
+
+class Network(Base):
+    __tablename__ = "network"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
+    attributes: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    containers: Mapped[list["Container"]] = relationship(secondary=container_network, back_populates="networks")
