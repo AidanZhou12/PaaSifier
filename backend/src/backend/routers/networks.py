@@ -91,17 +91,27 @@ def get_network(
 ):
     try:
         with PodmanClient.from_env() as client:
-            updated = client.networks.get(network.attributes["Id"])
+            updated = client.networks.get(network.attributes["name"])
+            connected_ids = [
+                c.id for c in client.containers.list(all=True)
+                if updated.name in (c.attrs.get("Networks") or [])
+            ]
     except NotFound:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found on Podman service")
     except APIError as e:
         raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 
-    try:
-        updated.reload()
-        network.attributes = updated.attrs
-        for container in updated.containers:
-            
+    network.attributes = updated.attrs
+    network.containers = db.execute(
+        select(models.Container).where(
+            models.Container.user_id == network.user_id,
+            models.Container.attributes["Id"].astext.in_(connected_ids),
+        )
+    ).scalars().all()
+    db.commit()
+    db.refresh(network)
+
+    return network
 
 @router.delete(
     "/{id}/remove",
