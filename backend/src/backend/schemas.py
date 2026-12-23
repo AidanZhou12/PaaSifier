@@ -47,7 +47,6 @@ class ContainerResponse(ContainerBase):
     user_id: int
     envs: dict
     attributes: dict
-
 class NetworkBase(BaseModel):
     pass
 
@@ -58,3 +57,4 @@ class NetworkResponse(NetworkBase):
     id: int
     user_id: int
     attributes: dict
+    containers: list[ContainerResponse]
