@@ -17,3 +17,7 @@ export function getNetworks(): Promise<NetworkResponse[]> {
 export function createNetwork(network: NetworkCreate): Promise<NetworkResponse> {
     return request<NetworkResponse>("POST", "/networks", network, "Failed to create network")
 }
+
+export function deleteNetwork(id: number): Promise<void> {
+    return request("DELETE", `/networks/${id}/remove`, undefined, "Failed to delete network")
+}
