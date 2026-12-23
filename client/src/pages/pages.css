@@ -83,6 +83,18 @@
     gap: 1rem;
 }
 
+.network-dialog {
+    margin-top: 0;
+}
+
+.network-dialog .create-container-form {
+    margin-top: 0;
+}
+
+.network-dialog h2 {
+    margin-top: 0;
+}
+
 .registration-form button[type="submit"],
 .login-form button[type="submit"] {
     width: 20rem;

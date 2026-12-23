@@ -125,7 +125,7 @@ function Dashboard() {
                 </tbody>
             </table>
             <button className="create-container-button" type="button" onClick={openNetworkDialog}>+ New</button>
-            <dialog ref={networkDialog}>
+            <dialog className="network-dialog" ref={networkDialog}>
                 <form className="create-container-form" onSubmit={handleCreateNetwork}>
                     <h2>New Network</h2>
                     <div className="form-field">
