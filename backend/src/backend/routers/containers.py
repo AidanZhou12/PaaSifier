@@ -24,6 +24,13 @@ def create_container(
     user: Annotated[models.User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)]
 ):
+    network_ids = set(cont.networks)
+    networks = db.execute(select(models.Network).where(models.Network.id.in_(network_ids))).scalars().all()
+    if len(networks) != len(network_ids):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or more networks do not exist")
+    if any(network.user_id != user.id for network in networks):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="One or more networks do not belong to you")
+
     with PodmanClient.from_env() as client:
         if client.containers.exists(cont.name):
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That name is taken")
@@ -31,11 +38,16 @@ def create_container(
         try:
             client.images.pull(cont.image)
             ports = {f"{cont.port}/tcp": None} if cont.port else {}
-            container = client.containers.create(image=cont.image, name=cont.name, environment=cont.envs, ports=ports)
+            network_args = {
+                "network_mode": "bridge",
+                "networks": {network.attributes["name"]: {} for network in networks},
+            } if networks else {}
+            container = client.containers.create(image=cont.image, name=cont.name, environment=cont.envs, ports=ports, **network_args)
             new_container = models.Container(
                 user_id = user.id,
                 envs = cont.envs,
                 attributes = container.attrs,
+                networks = networks,
             )
             db.add(new_container)
             db.commit()

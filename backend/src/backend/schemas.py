@@ -39,7 +39,7 @@ class ContainerCreate(ContainerBase):
     image: str
     envs: dict
     port: Annotated[int, Field(ge=1, le=65535)] | None = None
-    network_id: int | None = None
+    networks: list[int] = []
 
 class ContainerResponse(ContainerBase):
     id: int
