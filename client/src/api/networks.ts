@@ -15,5 +15,5 @@ export function getNetworks(): Promise<NetworkResponse[]> {
 }
 
 export function createNetwork(network: NetworkCreate): Promise<NetworkResponse> {
-    return request<NetworkResponse>("POST", "/containers", network, "Failed to create container")
+    return request<NetworkResponse>("POST", "/networks", network, "Failed to create network")
 }
