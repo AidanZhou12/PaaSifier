@@ -21,7 +21,6 @@ class UserResponse(UserBase):
 
     id: int
 
-
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -47,6 +46,7 @@ class ContainerResponse(ContainerBase):
     user_id: int
     envs: dict | None
     attributes: dict
+
 class NetworkBase(BaseModel):
     pass
 

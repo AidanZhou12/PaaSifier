@@ -117,7 +117,14 @@ function Dashboard() {
                 <tbody>
                     {networks.map((network) => (
                         <tr key={network.id}>
-                            <td>{network.attributes["name"]}</td>
+                            <td>
+                                <button
+                                className="container-button"
+                                type="button"
+                                onClick={() => navigate(`/network/${encodeURIComponent(network.id)}`)}>
+                                    {network.attributes["name"]}
+                                </button>
+                            </td>
                             <td>{network.attributes["subnets"]?.[0]?.["gateway"]}</td>
                             <td>{network.attributes["subnets"]?.[0]?.["subnet"]}</td>
                         </tr>

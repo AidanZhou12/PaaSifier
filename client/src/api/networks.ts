@@ -1,4 +1,5 @@
 import { request } from './users'
+import type { ContainerResponse } from './containers'
 
 export interface NetworkCreate {
     name: string;
@@ -8,10 +9,15 @@ export interface NetworkResponse {
     id: number;
     user_id: number;
     attributes: Record<string, any>;
+    containers: ContainerResponse[];
 }
 
 export function getNetworks(): Promise<NetworkResponse[]> {
     return request<NetworkResponse[]>('GET', "/networks", undefined, "Failed to load networks")
+}
+
+export function getNetwork(id: number): Promise<NetworkResponse> {
+    return request<NetworkResponse>("GET", `/networks/${id}`, undefined, "Failed to load network")
 }
 
 export function createNetwork(network: NetworkCreate): Promise<NetworkResponse> {
