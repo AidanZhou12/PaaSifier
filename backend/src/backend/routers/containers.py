@@ -43,20 +43,26 @@ def create_container(
                 "networks": {network.attributes["name"]: {} for network in networks},
             } if networks else {}
             container = client.containers.create(image=cont.image, name=cont.name, environment=cont.envs, ports=ports, **network_args)
-            new_container = models.Container(
-                user_id = user.id,
-                envs = cont.envs,
-                attributes = container.attrs,
-                networks = networks,
-            )
-            db.add(new_container)
-            db.commit()
-            db.refresh(new_container)
-            return new_container
         except ImageNotFound:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Image not found on Podman service")
         except APIError as e:
             raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+        new_container = models.Container(
+            user_id = user.id,
+            envs = cont.envs,
+            attributes = container.attrs,
+            networks = networks,
+        )
+        try:
+            db.add(new_container)
+            db.commit()
+        except Exception:
+            db.rollback()
+            container.remove(force=True)
+            raise
+        db.refresh(new_container)
+        return new_container
 
 @router.post(
     "/{id}/start",
