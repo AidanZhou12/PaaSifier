@@ -84,7 +84,7 @@
 }
 
 .network-dialog {
-    margin-top: 0;
+    transform: translateY(-10vh);
 }
 
 .network-dialog .create-container-form {
