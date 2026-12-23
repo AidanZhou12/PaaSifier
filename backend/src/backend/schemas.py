@@ -45,7 +45,7 @@ class ContainerCreate(ContainerBase):
 class ContainerResponse(ContainerBase):
     id: int
     user_id: int
-    envs: dict
+    envs: dict | None
     attributes: dict
 class NetworkBase(BaseModel):
     pass

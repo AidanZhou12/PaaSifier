@@ -38,7 +38,7 @@ class Container(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("user.id", ondelete="CASCADE"), nullable=False, index=True)
-    envs: Mapped[dict] = mapped_column(JSONB, nullable=True)
+    envs: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     attributes: Mapped[dict] = mapped_column(JSONB, nullable=False)
     networks: Mapped[list["Network"]] = relationship(secondary=container_network, back_populates="containers")
 

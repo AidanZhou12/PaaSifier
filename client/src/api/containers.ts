@@ -20,7 +20,7 @@ export interface ContainerCreate {
 export interface ContainerResponse {
     id: number;
     user_id: number;
-    envs: Record<string, string>;
+    envs: Record<string, string> | null;
     attributes: Record<string, any>;
 }
 
