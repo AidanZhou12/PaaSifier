@@ -77,3 +77,26 @@ def create_network(
             raise
         db.refresh(new_network)
         return new_network
+
+@router.delete(
+    "/{id}/remove",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete a network",
+    description="Force removes the specified network, and any Podman containers attached to it, belonging to the authenticated user. Requires a valid Bearer token."
+)
+def delete_network(
+    network: OwnedNetwork,
+    db: Annotated[Session, Depends(get_db)]
+):
+    network_name = network.attributes["name"]
+
+    with PodmanClient.from_env() as client:
+        if client.networks.exists(network_name):
+            try:
+                client.networks.remove(network_name, force=True)
+            except APIError as e:
+                raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+    db.delete(network)
+    db.commit()
+
