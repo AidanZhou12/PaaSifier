@@ -8,7 +8,7 @@ from typing import Annotated
 from backend.schemas import NetworkCreate, NetworkResponse
 from backend.auth import get_current_user
 from podman import PodmanClient
-from podman.errors.exceptions import APIError
+from podman.errors.exceptions import APIError, NotFound
 
 router = APIRouter()
 
@@ -77,6 +77,31 @@ def create_network(
             raise
         db.refresh(new_network)
         return new_network
+
+@router.get(
+    "/{id}",
+    response_model=NetworkResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Get a network",
+    description="Finds and returns a bridge network belonging to the specified user. Requires a valid Bearer token."
+)
+def get_network(
+    network: OwnedNetwork,
+    db: Annotated[Session, Depends(get_db)]
+):
+    try:
+        with PodmanClient.from_env() as client:
+            updated = client.networks.get(network.attributes["Id"])
+    except NotFound:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found on Podman service")
+    except APIError as e:
+        raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+    try:
+        updated.reload()
+        network.attributes = updated.attrs
+        for container in updated.containers:
+            
 
 @router.delete(
     "/{id}/remove",
