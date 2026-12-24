@@ -117,7 +117,7 @@ def get_network(
     "/{id}/remove",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete a network",
-    description="Force removes the specified network, and any Podman containers attached to it, belonging to the authenticated user. Requires a valid Bearer token."
+    description="Removes the specified network but keeps the containers that were on it. Requires a valid Bearer token."
 )
 def delete_network(
     network: OwnedNetwork,
@@ -128,7 +128,7 @@ def delete_network(
     with PodmanClient.from_env() as client:
         if client.networks.exists(network_name):
             try:
-                client.networks.remove(network_name, force=True)
+                client.networks.remove(network_name)
             except APIError as e:
                 raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 
