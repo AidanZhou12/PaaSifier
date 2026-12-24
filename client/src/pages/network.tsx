@@ -1,7 +1,7 @@
 import './pages.css'
 import { useParams, useNavigate } from 'react-router'
 import { type UserResponse, logout, getCurrentUser } from '../api/users';
-import { type NetworkResponse, getNetwork, deleteNetwork } from '../api/networks';
+import { type NetworkResponse, getNetwork, deleteNetwork, disconnectContainer } from '../api/networks';
 import { useState, useEffect } from 'react'
 
 function Network() {
@@ -37,6 +37,19 @@ function Network() {
             navigate('/dashboard');
         } catch (e: any) {
             setError(e.message);
+            setLoading(false);
+        }
+    }
+
+    async function handleRemove(containerId: number) {
+        setLoading(true);
+        setError("");
+        try {
+            await disconnectContainer(Number(id), containerId);
+            setNetwork(n => n && { ...n, containers: n.containers.filter(c => c.id !== containerId) });
+        } catch (e: any) {
+            setError(e.message);
+        } finally {
             setLoading(false);
         }
     }
@@ -92,10 +105,27 @@ function Network() {
                                 <th>Gateway</th>
                                 <td>{network.attributes["subnets"]?.[0]?.["gateway"]}</td>
                             </tr>
+                        </tbody>
+                    </table>
+                    <h2>Containers</h2>
+                    <table className="containers-table network-containers-table">
+                        <thead>
                             <tr>
-                                <th>Containers</th>
-                                <td>{network.containers.map((container) => container.attributes["Name"]).join(", ")}</td>
+                                <th>Name</th>
+                                <th>Status</th>
+                                <th></th>
                             </tr>
+                        </thead>
+                        <tbody>
+                            {network.containers.map((container) => (
+                                <tr key={container.id}>
+                                    <td>{container.attributes["Name"]}</td>
+                                    <td>{container.attributes["State"]["Status"]}</td>
+                                    <td>
+                                        <button type="button" disabled={loading} onClick={() => handleRemove(container.id)}>Remove</button>
+                                    </td>
+                                </tr>
+                            ))}
                         </tbody>
                     </table>
                 </div>
