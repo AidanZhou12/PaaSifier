@@ -27,3 +27,7 @@ export function createNetwork(network: NetworkCreate): Promise<NetworkResponse> 
 export function deleteNetwork(id: number): Promise<void> {
     return request("DELETE", `/networks/${id}/remove`, undefined, "Failed to delete network")
 }
+
+export function disconnectContainer(networkId: number, containerId: number): Promise<void> {
+    return request("POST", `/networks/${networkId}/disconnect/${containerId}`, undefined, "Failed to disconnect container")
+}
