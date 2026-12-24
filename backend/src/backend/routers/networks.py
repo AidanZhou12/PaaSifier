@@ -117,7 +117,7 @@ def get_network(
     "/{id}/remove",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete a network",
-    description="Force removes the specified network, and any Podman containers attached to it, belonging to the authenticated user. Requires a valid Bearer token."
+    description="Removes the specified network but keeps the containers that were on it. Requires a valid Bearer token."
 )
 def delete_network(
     network: OwnedNetwork,
@@ -128,10 +128,43 @@ def delete_network(
     with PodmanClient.from_env() as client:
         if client.networks.exists(network_name):
             try:
-                client.networks.remove(network_name, force=True)
+                client.networks.remove(network_name)
             except APIError as e:
                 raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 
     db.delete(network)
     db.commit()
 
+
+@router.post(
+    "/{id}/disconnect/{container_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Disconnect a container from a network",
+    description="Force disconnects the specified container from the specified network. Both must belong to the authenticated user. Requires a valid Bearer token."
+)
+def disconnect_container(
+    container_id: int,
+    network: OwnedNetwork,
+    user: Annotated[models.User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)]
+):
+    container = db.execute(select(models.Container).where(models.Container.id == container_id)).scalar_one_or_none()
+    if not container:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
+    if container.user_id != user.id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That container does not belong to you")
+
+    try:
+        with PodmanClient.from_env() as client:
+            connected = client.containers.get(container.attributes["Id"]).attrs.get("NetworkSettings", {}).get("Networks") or {}
+            if network.attributes["name"] not in connected:
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That container is not connected to this network")
+            client.networks.get(network.attributes["name"]).disconnect(container.attributes["Id"], force=True)
+    except NotFound:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found on Podman service")
+    except APIError as e:
+        raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+    if container in network.containers:
+        network.containers.remove(container)
+        db.commit()

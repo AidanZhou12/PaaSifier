@@ -1,0 +1,8 @@
+$kind: http-request
+id: 1e86a8e24787189d1fa51ac9
+name: Disconnect Container
+method: POST
+url: '{{base_url}}/networks/1/disconnect/1'
+headers:
+  - key: Content-Type
+    value: application/json
