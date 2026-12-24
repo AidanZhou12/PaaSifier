@@ -1,11 +1,11 @@
-from fastapi import Cookie, Depends, APIRouter, Response, status, HTTPException
+from fastapi import Depends, APIRouter, status, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 from backend.database import get_db
 from backend import models
 from typing import Annotated
-from backend.schemas import ContainerBase, ContainerCreate, ContainerResponse
+from backend.schemas import ContainerCreate, ContainerResponse
 from backend.auth import get_current_user
 from podman import PodmanClient
 from podman.errors.exceptions import APIError, ImageNotFound, NotFound
@@ -24,6 +24,13 @@ def create_container(
     user: Annotated[models.User, Depends(get_current_user)],
     db: Annotated[Session, Depends(get_db)]
 ):
+    network_ids = set(cont.networks)
+    networks = db.execute(select(models.Network).where(models.Network.id.in_(network_ids))).scalars().all()
+    if len(networks) != len(network_ids):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or more networks do not exist")
+    if any(network.user_id != user.id for network in networks):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="One or more networks do not belong to you")
+
     with PodmanClient.from_env() as client:
         if client.containers.exists(cont.name):
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That name is taken")
@@ -31,20 +38,31 @@ def create_container(
         try:
             client.images.pull(cont.image)
             ports = {f"{cont.port}/tcp": None} if cont.port else {}
-            container = client.containers.create(image=cont.image, name=cont.name, environment=cont.envs, ports=ports)
-            new_container = models.Container(
-                user_id = user.id,
-                envs = cont.envs,
-                attributes = container.attrs,
-            )
-            db.add(new_container)
-            db.commit()
-            db.refresh(new_container)
-            return new_container
+            network_args = {
+                "network_mode": "bridge",
+                "networks": {network.attributes["name"]: {} for network in networks},
+            } if networks else {}
+            container = client.containers.create(image=cont.image, name=cont.name, environment=cont.envs, ports=ports, **network_args)
         except ImageNotFound:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Image not found on Podman service")
         except APIError as e:
             raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+        new_container = models.Container(
+            user_id = user.id,
+            envs = cont.envs,
+            attributes = container.attrs,
+            networks = networks,
+        )
+        try:
+            db.add(new_container)
+            db.commit()
+        except Exception:
+            db.rollback()
+            container.remove(force=True)
+            raise
+        db.refresh(new_container)
+        return new_container
 
 @router.post(
     "/{id}/start",

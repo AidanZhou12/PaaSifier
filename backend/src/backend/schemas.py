@@ -21,13 +21,12 @@ class UserResponse(UserBase):
 
     id: int
 
-
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
 
-ContainerName = Annotated[
+PodmanName = Annotated[
     str,
     Field(min_length=1, pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"),
 ]
@@ -36,13 +35,26 @@ class ContainerBase(BaseModel):
     pass
 
 class ContainerCreate(ContainerBase):
-    name: ContainerName
+    name: PodmanName
     image: str
     envs: dict
     port: Annotated[int, Field(ge=1, le=65535)] | None = None
+    networks: list[int] = []
 
 class ContainerResponse(ContainerBase):
     id: int
     user_id: int
-    envs: dict
+    envs: dict | None
     attributes: dict
+
+class NetworkBase(BaseModel):
+    pass
+
+class NetworkCreate(NetworkBase):
+    name: PodmanName
+
+class NetworkResponse(NetworkBase):
+    id: int
+    user_id: int
+    attributes: dict
+    containers: list[ContainerResponse]

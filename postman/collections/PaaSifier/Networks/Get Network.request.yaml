@@ -1,0 +1,8 @@
+$kind: http-request
+id: 904c5d45b17a6715e95cade6
+name: Get Network
+method: GET
+url: '{{base_url}}/networks/1'
+headers:
+  - key: Content-Type
+    value: application/json

@@ -1,8 +1,9 @@
 import './pages.css'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { CONTAINER_NAME_PATTERN } from '../api/containers'
 import { createContainer } from '../api/containers'
+import { getNetworks, type NetworkResponse } from '../api/networks'
 import { ApiError } from '../api/users'
 
 function Create() {
@@ -10,9 +11,32 @@ function Create() {
     const [image, setImage] = useState("")
     const [port, setPort] = useState("")
     const [envRows, setEnvRows] = useState<{ key: string; value: string }[]>([])
+    const [networks, setNetworks] = useState<NetworkResponse[]>([])
+    const [selectedNetworks, setSelectedNetworks] = useState<number[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
+    const networkSelect = useRef<HTMLDetailsElement>(null)
     const navigate = useNavigate()
+
+    useEffect(() => {
+        getNetworks()
+            .then(setNetworks)
+            .catch((err) => setError(err instanceof ApiError ? err.message : "Failed to load networks"))
+    }, [])
+
+    useEffect(() => {
+        function closeOnOutsideClick(e: MouseEvent) {
+            if (networkSelect.current && !networkSelect.current.contains(e.target as Node)) {
+                networkSelect.current.open = false
+            }
+        }
+        document.addEventListener("click", closeOnOutsideClick)
+        return () => document.removeEventListener("click", closeOnOutsideClick)
+    }, [])
+
+    function toggleNetwork(id: number) {
+        setSelectedNetworks(ids => ids.includes(id) ? ids.filter(i => i !== id) : [...ids, id])
+    }
 
     function addEnvRow() {
         setEnvRows(rows => [...rows, { key: "", value: "" }])
@@ -31,7 +55,7 @@ function Create() {
         setLoading(true)
         try {
             const envs = Object.fromEntries(envRows.map(r => [r.key, r.value]))
-            await createContainer({ name, image, envs, port: port ? Number(port) : undefined })
+            await createContainer({ name, image, envs, port: port ? Number(port) : undefined, networks: selectedNetworks })
             navigate("/dashboard")
             setError("")
         }
@@ -58,6 +82,30 @@ function Create() {
                         Image
                         <input type="text" value={image} onChange={(e) => setImage(e.target.value)} disabled={loading} placeholder="docker.io/namespace/repository:tag"/>
                     </label>
+                </div>
+                <div className="form-field">
+                    <span className="env-label">Networks</span>
+                    <details className="network-select" ref={networkSelect}>
+                        <summary>
+                            {selectedNetworks.length === 0
+                                ? "Select networks"
+                                : networks.filter(n => selectedNetworks.includes(n.id)).map(n => n.attributes["name"]).join(", ")}
+                        </summary>
+                        <div className="network-options">
+                            {networks.length === 0 && <span>No networks</span>}
+                            {networks.map((network) => (
+                                <label key={network.id}>
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedNetworks.includes(network.id)}
+                                        onChange={() => toggleNetwork(network.id)}
+                                        disabled={loading}
+                                    />
+                                    {network.attributes["name"]}
+                                </label>
+                            ))}
+                        </div>
+                    </details>
                 </div>
                 <div className="form-field">
                     <label>

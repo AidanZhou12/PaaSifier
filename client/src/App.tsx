@@ -5,6 +5,7 @@ import Login from "./pages/login"
 import Dashboard from "./pages/dashboard"
 import Create from "./pages/create"
 import Container from "./pages/container"
+import Network from "./pages/network"
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/container/create" element={<Create />} />
       <Route path="/container/:id" element={<Container />} />
+      <Route path="/network/:id" element={<Network />} />
     </Routes>
     </>
   )

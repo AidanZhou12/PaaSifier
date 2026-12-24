@@ -1,0 +1,8 @@
+$kind: http-request
+id: 8f6bdd57e10fd17402058dd3
+name: Delete Network
+method: DELETE
+url: '{{base_url}}/networks/1/remove'
+headers:
+  - key: Content-Type
+    value: application/json
