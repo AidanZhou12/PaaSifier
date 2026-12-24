@@ -1,5 +1,5 @@
 import './pages.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { CONTAINER_NAME_PATTERN } from '../api/containers'
 import { createContainer } from '../api/containers'
@@ -15,12 +15,23 @@ function Create() {
     const [selectedNetworks, setSelectedNetworks] = useState<number[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
+    const networkSelect = useRef<HTMLDetailsElement>(null)
     const navigate = useNavigate()
 
     useEffect(() => {
         getNetworks()
             .then(setNetworks)
             .catch((err) => setError(err instanceof ApiError ? err.message : "Failed to load networks"))
+    }, [])
+
+    useEffect(() => {
+        function closeOnOutsideClick(e: MouseEvent) {
+            if (networkSelect.current && !networkSelect.current.contains(e.target as Node)) {
+                networkSelect.current.open = false
+            }
+        }
+        document.addEventListener("click", closeOnOutsideClick)
+        return () => document.removeEventListener("click", closeOnOutsideClick)
     }, [])
 
     function toggleNetwork(id: number) {
@@ -74,7 +85,7 @@ function Create() {
                 </div>
                 <div className="form-field">
                     <span className="env-label">Networks</span>
-                    <details className="network-select">
+                    <details className="network-select" ref={networkSelect}>
                         <summary>
                             {selectedNetworks.length === 0
                                 ? "Select networks"
