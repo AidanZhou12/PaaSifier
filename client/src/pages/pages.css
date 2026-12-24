@@ -73,6 +73,48 @@
     width: 20rem;
 }
 
+.network-select {
+    position: relative;
+    width: 20rem;
+    text-align: left;
+}
+
+.network-select summary {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid black;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.network-select .network-options {
+    position: absolute;
+    z-index: 1;
+    width: 100%;
+    box-sizing: border-box;
+    max-height: 10rem;
+    overflow: auto;
+    padding: 0.25rem 0.5rem;
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid black;
+    border-top: none;
+}
+
+.form-field .network-options label {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+    cursor: pointer;
+}
+
+.form-field .network-options input {
+    width: auto;
+}
+
+
 .registration-form,
 .login-form,
 .create-container-form {
