@@ -55,7 +55,7 @@ def create_container(
         try:
             for name in network_names:
                 if (client.networks.get(name).attrs.get("labels") or {}).get("user") != owner:
-                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or more networks are not owned by you")
+                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or more networks do not exist")
         except NotFound:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or more networks do not exist")
         except APIError as e:
@@ -84,41 +84,20 @@ def create_container(
         return container.attrs
 
 @router.post(
-    "/{id}/start",
-    response_model=ContainerResponse,
+    "/{name}/start",
+    response_model=dict,
     status_code=status.HTTP_200_OK,
     summary="Start a container",
     description="Verifies the container instance and starts the container owned by the authenticated user. Requires a valid Bearer token.",
 )
-def start_container(
-    id: int,
-    user: Annotated[models.User, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)]
-):
-    container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
-
-    if not container:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
-
-    if container.user_id != user.id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That container does not belong to you")
-
-    container_id = container.attributes["Id"]
-
+def start_container(container: OwnedContainer):
     try:
-        with PodmanClient.from_env() as client:
-            target = client.containers.get(container_id)
-            target.start()
-            target.wait(condition="running")
-            target.reload()
-            new_attributes = target.attrs
-            container.attributes = new_attributes
-            flag_modified(container, "attributes")
-            db.commit()
-            db.refresh(container)
-        return container
+        container.start()
+        container.wait(condition="running")
+        container.reload()
     except:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Container could not be started")
+    return container.attrs
 
 @router.get(
     "",
@@ -135,69 +114,29 @@ def get_containers(
     return containers
 
 @router.delete(
-    "/{id}/remove",
+    "/{name}/remove",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete a container",
     description="Finds and removes specified container belonging to authenticated user. Requires a valid Bearer token."
 )
-def delete_container(
-    id: int,
-    user: Annotated[models.User, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)]
-):
-    container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
-
-    if not container:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
-    if container.user_id != user.id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That container does not belong to you")
-
-    container_id = container.attributes["Id"]
-
-    with PodmanClient.from_env() as client:
-        if client.containers.exists(container_id):
-            victim = client.containers.get(container_id)
-            victim.remove(force=True)
-
-    db.delete(container)
-    db.commit()
+def delete_container(container: OwnedContainer):
+    container.remove(force=True)
 
 @router.post(
-    "/{id}/stop",
-    response_model=ContainerResponse,
+    "/{name}/stop",
+    response_model=dict,
     status_code=status.HTTP_200_OK,
     summary="Stops a running container",
     description="Verifies the container instance and stops the container owned by the authenticated user. Requires a valid Bearer token.",
 )
-def stop_container(
-    id: int,
-    user: Annotated[models.User, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)]
-):
-    container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
-
-    if not container:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
-    
-    if container.user_id != user.id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That container does not belong to you")
-
-    container_id = container.attributes["Id"]
-
+def stop_container(container: OwnedContainer):
     try:
-        with PodmanClient.from_env() as client:
-            target = client.containers.get(container_id)
-            target.stop(ignore=True)
-            target.wait(condition="exited")
-            target.reload()
-            new_attributes = target.attrs
-            container.attributes = new_attributes
-            flag_modified(container, "attributes")
-            db.commit()
-            db.refresh(container)
-        return container
+        container.stop(ignore=True)
+        container.wait(condition="exited")
+        container.reload()
     except:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Container could not be stopped")
+    return container.attrs
 
 @router.get(
     "/{id}/logs",
