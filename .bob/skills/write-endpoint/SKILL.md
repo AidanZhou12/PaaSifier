@@ -14,4 +14,4 @@ You need to follow the next steps:
 
 2. Use `postman collection request add` to create a request in the PaaSifier collection, then immediately use `postman collection request update` to set the correct method, URL, and headers on it. Put the request in the folder that matches the name of the Python router file. If no such folder exists in the PaaSifier collection, create one with the same name as the Python router file except with the first letter capitalised.
 
-3. Run the [script](./scripts/fire.sh) from the project root (where `compose.yaml` lives) to start a database container and the FastAPI server so I can open the Postman app and test the new endpoint.
+3. Run the [script](./scripts/fire.sh) from the project root (the script `cd`s into `backend/` itself) to start a database container, apply migrations, and start the FastAPI server so I can open the Postman app and test the new endpoint.

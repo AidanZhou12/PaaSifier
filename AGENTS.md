@@ -27,10 +27,23 @@ npm run lint     # oxlint (not eslint)
 ```
 
 ### Full stack
-```bash
-podman compose up --build   # or docker compose
-```
-Compose runs migrations automatically before starting the backend (`alembic upgrade head && fastapi run`).
+The app runs natively (no Compose). To test the whole stack manually:
+
+1. Start a database container (from anywhere):
+   ```bash
+   podman run -d --rm --name postgres-psfr -e POSTGRES_PASSWORD=admin -e POSTGRES_USER=admin -e POSTGRES_DB=psfr-db -p 5432:5432 docker.io/library/postgres:18
+   ```
+2. In a terminal in `backend/`, apply migrations and start the API server:
+   ```bash
+   uv run alembic upgrade head
+   uv run fastapi dev src/backend/main.py
+   ```
+3. In a second terminal in `client/`, start the Vite dev server:
+   ```bash
+   npm run dev
+   ```
+
+See [`fire.sh`](.bob/skills/write-endpoint/scripts/fire.sh) for the database container + migrations + backend steps as a script.
 
 ## Critical Patterns
 
@@ -69,7 +82,7 @@ The `Container.attributes` column stores the full Podman container inspect dict.
 - TypeScript uses `verbatimModuleSyntax` — use `import type` for type-only imports
 - `noUnusedLocals` and `noUnusedParameters` are enforced by `tsc`
 - API calls all go through `request<T>()` in `api/users.ts` — do not call `fetch()` directly
-- `VITE_API_URL` and `VITE_IP_ADDRESS` are the only env vars consumed by the client (injected at build time as Vite args in Compose)
+- `VITE_API_URL` and `VITE_IP_ADDRESS` are the only env vars consumed by the client (read by Vite at dev/build time)
 
 ## Environment Variables
 
@@ -79,5 +92,5 @@ The `Container.attributes` column stores the full Podman container inspect dict.
 | `JWT_SECRET` | backend | Required at startup; raises `ValueError` if missing |
 | `CORS_ORIGINS` | backend | Comma-separated; defaults to `http://localhost:5173` |
 | `COOKIE_SECURE` | backend | Defaults `true`; set to `false` for HTTP-only local dev |
-| `VITE_API_URL` | client build | Injected as build arg in Compose |
+| `VITE_API_URL` | client build | Read by Vite at dev/build time |
 | `VITE_IP_ADDRESS` | client build | Used to construct container port links in the UI |
