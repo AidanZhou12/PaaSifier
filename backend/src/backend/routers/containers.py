@@ -4,13 +4,35 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 from backend.database import get_db
 from backend import models
-from typing import Annotated
+from typing import Annotated, Iterator
 from backend.schemas import ContainerCreate, ContainerResponse
 from backend.auth import get_current_user
 from podman import PodmanClient
+from podman.domain.containers import Container
 from podman.errors.exceptions import APIError, ImageNotFound, NotFound
 
 router = APIRouter()
+
+
+def get_owned_container(
+    name: str,
+    user: Annotated[models.User, Depends(get_current_user)],
+) -> Iterator[Container]:
+    with PodmanClient.from_env() as client:
+        try:
+            container = client.containers.get(name)
+        except NotFound:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
+        except APIError as e:
+            raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+        labels = container.attrs.get("Config", {}).get("Labels") or {}
+        if labels.get("user") != str(user.id):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
+
+        yield container
+
+OwnedContainer = Annotated[Container, Depends(get_owned_container)]
 
 @router.post(
     "",
@@ -212,37 +234,12 @@ def get_container_logs(
         raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 
 @router.get(
-    "/{id}",
-    response_model=ContainerResponse,
+    "/{name}",
+    response_model=dict,
     status_code=status.HTTP_200_OK,
     summary="Get one container",
     description="Finds and returns container specified by the authenticated user. Requires a valid bearer token"
 )
-def get_container(
-    id: int,
-    user: Annotated[models.User, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)]
-):
-    container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
-
-    if not container:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
-    if container.user_id != user.id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That container does not belong to you")
-
-    try:
-        with PodmanClient.from_env() as client:
-            updated = client.containers.get(container.attributes["Id"])
-    
-    except NotFound:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Resource not found on Podman service")
-    except APIError as e:
-        raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
-
-    container.attributes = updated.attrs
-    flag_modified(container, "attributes")
-    db.commit()
-    db.refresh(container)
-
-    return container
+def get_container(container: OwnedContainer):
+    return container.attrs
 
