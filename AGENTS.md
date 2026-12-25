@@ -45,6 +45,9 @@ The app runs natively (no Compose). To test the whole stack manually:
 
 See [`fire.sh`](.bob/skills/write-endpoint/scripts/fire.sh) for the database container + migrations + backend steps as a script.
 
+### Deployment
+Staging and production servers run the backend as the `psfr-backend` systemd service and serve the React build (`client/dist`) with nginx. [`deploy.yml`](.github/workflows/deploy.yml) runs on every push to `main`: it SSHes in, runs `git pull`, `uv run alembic upgrade head`, `sudo systemctl reload-or-restart psfr-backend`, `npm ci && npm run build` (with `VITE_API_URL` and `VITE_IP_ADDRESS` supplied from secrets), then `sudo systemctl reload nginx`. Staging deploys first, then production. `VITE_*` values are baked in at build time, so changing them requires a client rebuild.
+
 ## Critical Patterns
 
 ### Alembic requires `prepend_sys_path = src`
@@ -91,6 +94,6 @@ The `Container.attributes` column stores the full Podman container inspect dict.
 | `DATABASE_URL` | backend | Must use `postgresql+psycopg://` driver prefix |
 | `JWT_SECRET` | backend | Required at startup; raises `ValueError` if missing |
 | `CORS_ORIGINS` | backend | Comma-separated; defaults to `http://localhost:5173` |
-| `COOKIE_SECURE` | backend | Defaults `true`; set to `false` for HTTP-only local dev |
+| `COOKIE_SECURE` | backend | Defaults `true` (used on the deployed servers); set to `false` for HTTP-only local dev |
 | `VITE_API_URL` | client build | Read by Vite at dev/build time |
 | `VITE_IP_ADDRESS` | client build | Used to construct container port links in the UI |
