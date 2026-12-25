@@ -37,7 +37,7 @@ class ContainerBase(BaseModel):
 class ContainerCreate(ContainerBase):
     name: PodmanName
     image: str
-    envs: dict
+    envs: dict | None
     port: Annotated[int, Field(ge=1, le=65535)] | None = None
     networks: list[int] = []
 
@@ -54,7 +54,5 @@ class NetworkCreate(NetworkBase):
     name: PodmanName
 
 class NetworkResponse(NetworkBase):
-    id: int
-    user_id: int
     attributes: dict
-    containers: list[ContainerResponse]
+    containers: list[dict]

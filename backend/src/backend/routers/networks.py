@@ -53,30 +53,22 @@ def get_networks(
 def create_network(
     net: NetworkCreate,
     user: Annotated[models.User, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)]
 ):
     with PodmanClient.from_env() as client:
         if client.networks.exists(net.name):
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That name is taken")
 
         try:
-            network = client.networks.create(name=net.name, driver="bridge", dns_enabled=True)
+            network = client.networks.create(
+                name=net.name,
+                driver="bridge",
+                dns_enabled=True,
+                labels={"user": str(user.id)},
+            )
         except APIError as e:
             raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 
-        new_network = models.Network(
-            user_id = user.id,
-            attributes = network.attrs,
-        )
-        try:
-            db.add(new_network)
-            db.commit()
-        except Exception:
-            db.rollback()
-            network.remove()
-            raise
-        db.refresh(new_network)
-        return new_network
+        return NetworkResponse(attributes=network.attrs, containers=[])
 
 @router.get(
     "/{id}",
