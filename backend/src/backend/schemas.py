@@ -57,3 +57,9 @@ class NetworkCreate(NetworkBase):
 class NetworkResponse(NetworkBase):
     attributes: dict
     containers: list[dict]
+
+class VolumeBase(BaseModel):
+    pass
+
+class VolumeCreate(VolumeBase):
+    name: PodmanName
