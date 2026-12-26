@@ -101,17 +101,22 @@ def start_container(container: OwnedContainer):
 
 @router.get(
     "",
-    response_model=list[ContainerResponse],
+    response_model=list[dict],
     status_code=status.HTTP_200_OK,
     summary="Get your containers",
     description="Finds and returns all containers owned by the authenticated user. Requires a valid Bearer token."
 )
-def get_containers(    
-    user: Annotated[models.User, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)]
-):
-    containers = db.execute(select(models.Container).where(models.Container.user_id == user.id)).scalars().all()
-    return containers
+def get_containers(user: Annotated[models.User, Depends(get_current_user)]):
+    try:
+        with PodmanClient.from_env() as client:
+            containers = client.containers.list(
+                all=True,
+                sparse=False,
+                filters={"label": f"user={user.id}"},
+            )
+            return [container.attrs for container in containers]
+    except APIError as e:
+        raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 
 @router.delete(
     "/{name}/remove",
