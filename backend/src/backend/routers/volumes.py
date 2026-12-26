@@ -20,4 +20,14 @@ def create_volume(
     vol: VolumeCreate,
     user: Annotated[models.User, Depends(get_current_user)],
 ):
-    
+    try:
+        with PodmanClient_from_env() as client:
+            if client.volumes.exists(vol.name):
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That name is taken")
+            
+            volume = client.volumes.create(name=vol.name, labels={"user": str(user.id)})
+
+    except APIError as e:
+        raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+    return volume.attrs
