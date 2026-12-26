@@ -41,12 +41,6 @@ class ContainerCreate(ContainerBase):
     port: Annotated[int, Field(ge=1, le=65535)] | None = None
     networks: list[PodmanName] = []
 
-class ContainerResponse(ContainerBase):
-    id: int
-    user_id: int
-    envs: dict | None
-    attributes: dict
-
 class NetworkBase(BaseModel):
     pass
 
