@@ -12,23 +12,6 @@ from podman.errors.exceptions import APIError, NotFound
 
 router = APIRouter()
 
-
-def get_owned_network(
-    id: int,
-    user: Annotated[models.User, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)],
-) -> models.Network:
-    network = db.execute(select(models.Network).where(models.Network.id == id)).scalar_one_or_none()
-
-    if not network:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That network does not exist")
-    if network.user_id != user.id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That network does not belong to you")
-
-    return network
-
-OwnedNetwork = Annotated[models.Network, Depends(get_owned_network)]
-
 @router.get(
     "",
     response_model=list[NetworkResponse],
