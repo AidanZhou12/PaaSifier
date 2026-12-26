@@ -144,29 +144,15 @@ def stop_container(container: OwnedContainer):
     return container.attrs
 
 @router.get(
-    "/{id}/logs",
+    "/{name}/logs",
     response_model=list[str],
     status_code=status.HTTP_200_OK,
     summary="Get container logs",
     description="Returns all logs for the specified container. Pass 'since' as a Unix timestamp (seconds) to fetch only new lines since that time. Requires a valid Bearer token.",
 )
-def get_container_logs(
-    id: int,
-    user: Annotated[models.User, Depends(get_current_user)],
-    db: Annotated[Session, Depends(get_db)],
-    since: int = 0,
-):
-    container = db.execute(select(models.Container).where(models.Container.id == id)).scalar_one_or_none()
-
-    if not container:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
-    if container.user_id != user.id:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="That container does not belong to you")
-
+def get_container_logs(container: OwnedContainer, since: int = 0):
     try:
-        with PodmanClient.from_env() as client:
-            target = client.containers.get(container.attributes["Id"])
-            result = target.logs(stdout=True, stderr=True, timestamps=True, since=since)
+        result = container.logs(stdout=True, stderr=True, timestamps=True, since=since)
         if isinstance(result, bytes):
             raw_lines = result.decode().splitlines()
         else:
