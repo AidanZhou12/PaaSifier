@@ -5,29 +5,33 @@ export interface NetworkCreate {
     name: string;
 }
 
+// The raw Podman network dict, limited to the fields the UI reads
+export interface NetworkAttributes {
+    name: string;
+    subnets?: { gateway?: string; subnet?: string }[];
+}
+
 export interface NetworkResponse {
-    id: number;
-    user_id: number;
-    attributes: Record<string, any>;
+    attributes: NetworkAttributes;
     containers: ContainerResponse[];
 }
 
-export function getNetworks(): Promise<NetworkResponse[]> {
-    return request<NetworkResponse[]>('GET', "/networks", undefined, "Failed to load networks")
+export function getNetworks(): Promise<NetworkAttributes[]> {
+    return request<NetworkAttributes[]>('GET', "/networks", undefined, "Failed to load networks")
 }
 
-export function getNetwork(id: number): Promise<NetworkResponse> {
-    return request<NetworkResponse>("GET", `/networks/${id}`, undefined, "Failed to load network")
+export function getNetwork(name: string): Promise<NetworkResponse> {
+    return request<NetworkResponse>("GET", `/networks/${encodeURIComponent(name)}`, undefined, "Failed to load network")
 }
 
 export function createNetwork(network: NetworkCreate): Promise<NetworkResponse> {
     return request<NetworkResponse>("POST", "/networks", network, "Failed to create network")
 }
 
-export function deleteNetwork(id: number): Promise<void> {
-    return request("DELETE", `/networks/${id}/remove`, undefined, "Failed to delete network")
+export function deleteNetwork(name: string): Promise<void> {
+    return request("DELETE", `/networks/${encodeURIComponent(name)}/remove`, undefined, "Failed to delete network")
 }
 
-export function disconnectContainer(networkId: number, containerId: number): Promise<void> {
-    return request("POST", `/networks/${networkId}/disconnect/${containerId}`, undefined, "Failed to disconnect container")
+export function disconnectContainer(networkName: string, containerName: string): Promise<void> {
+    return request("POST", `/networks/${encodeURIComponent(networkName)}/disconnect/${encodeURIComponent(containerName)}`, undefined, "Failed to disconnect container")
 }

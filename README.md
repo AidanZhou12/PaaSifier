@@ -6,8 +6,8 @@ This platform turns container image reference and turns them into live apps runn
 
 ## How it works
 ![Workflow](assets/Workflow.png)
-- Frontend and backend containers run on my server with a Supabase PostgreSQL database for user and general container information
-- The frontend will call my backend API to interact with containers
+- Frontend and backend services run on my server with a Supabase PostgreSQL database for user accounts and login sessions; container and network state comes straight from Podman
+- The frontend will call my backend API to interact with your Podman resources
 - Start, stop, and delete any of your containers that are running on my server
 
 ## How to use

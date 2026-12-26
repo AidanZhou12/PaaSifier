@@ -5,7 +5,7 @@ import { type NetworkResponse, getNetwork, deleteNetwork, disconnectContainer } 
 import { useState, useEffect } from 'react'
 
 function Network() {
-    const { id } = useParams();
+    const { name = "" } = useParams();
     const [user, setUser] = useState<UserResponse | null>(null);
     const [network, setNetwork] = useState<NetworkResponse | null>(null);
     const [loading, setLoading] = useState(false)
@@ -21,19 +21,19 @@ function Network() {
     }, [navigate]);
 
     useEffect(() => {
-        if (!id) return;
+        if (!name) return;
         setLoading(true);
-        getNetwork(Number(id))
+        getNetwork(name)
             .then(setNetwork)
             .catch((e) => setError(e.message))
             .finally(() => setLoading(false));
-    }, [id]);
+    }, [name]);
 
     async function handleDelete() {
         setLoading(true);
         setError("");
         try {
-            await deleteNetwork(Number(id));
+            await deleteNetwork(name);
             navigate('/dashboard');
         } catch (e: any) {
             setError(e.message);
@@ -41,12 +41,12 @@ function Network() {
         }
     }
 
-    async function handleRemove(containerId: number) {
+    async function handleRemove(containerName: string) {
         setLoading(true);
         setError("");
         try {
-            await disconnectContainer(Number(id), containerId);
-            setNetwork(n => n && { ...n, containers: n.containers.filter(c => c.id !== containerId) });
+            await disconnectContainer(name, containerName);
+            setNetwork(n => n && { ...n, containers: n.containers.filter(c => c["Name"] !== containerName) });
         } catch (e: any) {
             setError(e.message);
         } finally {
@@ -66,13 +66,7 @@ function Network() {
                     <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
                     <button className="action-button" onClick={async () => { await logout(); navigate('/login'); }}>Log out</button>
                 </nav>
-                {error && <p>{error}</p>}
-                <p>This network no longer exists on the Podman service. Would you like to delete it?</p>
-                <div className="container-header">
-                    <div className="container-buttons">
-                        <button type="button" disabled={loading} onClick={() => handleDelete()}>Delete</button>
-                    </div>
-                </div>
+                <p>{error || "This network does not exist."}</p>
             </main>
         );
     }
@@ -82,7 +76,7 @@ function Network() {
             <nav className="navbar">
                 <span>{user.username}</span>
                 <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
-                <button className="navbar-path" onClick={() => navigate(`/network/${id}`)}>{network.attributes["name"]}</button>
+                <button className="navbar-path" onClick={() => navigate(`/network/${encodeURIComponent(name)}`)}>{network.attributes["name"]}</button>
                 <button className="action-button" onClick={async () => {await logout(); navigate('/login')}}>Log out</button>
             </nav>
             <div className="container-header">
@@ -118,11 +112,11 @@ function Network() {
                         </thead>
                         <tbody>
                             {network.containers.map((container) => (
-                                <tr key={container.id}>
-                                    <td>{container.attributes["Name"]}</td>
-                                    <td>{container.attributes["State"]["Status"]}</td>
+                                <tr key={container["Id"]}>
+                                    <td>{container["Name"]}</td>
+                                    <td>{container["State"]["Status"]}</td>
                                     <td>
-                                        <button type="button" disabled={loading} onClick={() => handleRemove(container.id)}>Remove</button>
+                                        <button type="button" disabled={loading} onClick={() => handleRemove(container["Name"])}>Remove</button>
                                     </td>
                                 </tr>
                             ))}

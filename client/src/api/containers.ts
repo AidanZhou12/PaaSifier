@@ -1,8 +1,9 @@
 import { request } from './users'
 
-export const CONTAINER_NAME_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9_.\-]*$/;
+// "create" is reserved (case-insensitively) because /container/create is the new-container page
+export const CONTAINER_NAME_PATTERN = /^(?![cC][rR][eE][aA][tT][eE]$)[a-zA-Z0-9][a-zA-Z0-9_.\-]*$/;
 export const CONTAINER_NAME_ERROR =
-    "Must start with a letter or number, and may only contain letters, numbers, underscores, hyphens, and dots.";
+    "Must start with a letter or number, may only contain letters, numbers, underscores, hyphens, and dots, and cannot be \"create\".";
 
 export function validateContainerName(name: string): string | null {
     if (name.length === 0) return "Name is required.";
@@ -15,14 +16,16 @@ export interface ContainerCreate {
     image: string;
     envs: Record<string, string>;
     port?: number;
-    networks?: number[];
+    networks?: string[];
 }
 
+// The raw Podman inspect dict, limited to the fields the UI reads
 export interface ContainerResponse {
-    id: number;
-    user_id: number;
-    envs: Record<string, string> | null;
-    attributes: Record<string, any>;
+    Id: string;
+    Name: string;
+    ImageName: string;
+    State: { Status: string; Running: boolean };
+    HostConfig: { PortBindings: Record<string, { HostPort: string }[]> | null };
 }
 
 export function getContainers(): Promise<ContainerResponse[]> {
@@ -33,25 +36,25 @@ export function createContainer(container: ContainerCreate): Promise<ContainerRe
     return request<ContainerResponse>("POST", "/containers", container, "Failed to create container")
 }
 
-export function deleteContainer(id: number): Promise<void> {
-    return request("DELETE", `/containers/${id}/remove`, undefined, "Failed to delete container")
+export function deleteContainer(name: string): Promise<void> {
+    return request("DELETE", `/containers/${encodeURIComponent(name)}/remove`, undefined, "Failed to delete container")
 }
 
-export function startContainer(id: number): Promise<ContainerResponse> {
-    return request("POST", `/containers/${id}/start`, undefined, "Failed to start container")
+export function startContainer(name: string): Promise<ContainerResponse> {
+    return request("POST", `/containers/${encodeURIComponent(name)}/start`, undefined, "Failed to start container")
 }
 
-export function stopContainer(id: number): Promise<ContainerResponse> {
-    return request("POST", `/containers/${id}/stop`, undefined, "Failed to stop container")
+export function stopContainer(name: string): Promise<ContainerResponse> {
+    return request("POST", `/containers/${encodeURIComponent(name)}/stop`, undefined, "Failed to stop container")
 }
 
-export function getContainer(id: number): Promise<ContainerResponse> {
-    return request("GET", `/containers/${id}`, undefined, "Failed to load container")
+export function getContainer(name: string): Promise<ContainerResponse> {
+    return request("GET", `/containers/${encodeURIComponent(name)}`, undefined, "Failed to load container")
 }
 
-export function getContainerLogs(id: number, since?: number): Promise<string[]> {
+export function getContainerLogs(name: string, since?: number): Promise<string[]> {
     const url = since !== undefined
-        ? `/containers/${id}/logs?since=${since}`
-        : `/containers/${id}/logs`;
+        ? `/containers/${encodeURIComponent(name)}/logs?since=${since}`
+        : `/containers/${encodeURIComponent(name)}/logs`;
     return request<string[]>("GET", url, undefined, "Failed to load container logs")
 }

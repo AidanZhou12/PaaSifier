@@ -2,7 +2,7 @@ import './pages.css'
 import { ApiError, getCurrentUser, logout, type UserResponse } from '../api/users'
 import { getContainers, CONTAINER_NAME_PATTERN } from '../api/containers'
 import { type ContainerResponse } from '../api/containers'
-import { createNetwork, getNetworks, type NetworkResponse } from '../api/networks'
+import { createNetwork, getNetworks, type NetworkAttributes } from '../api/networks'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
@@ -10,7 +10,7 @@ const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
 function Dashboard() {
     const [user, setUser] = useState<UserResponse | null>(null);
     const [containers, setContainers] = useState<ContainerResponse[]>([])
-    const [networks, setNetworks] = useState<NetworkResponse[]>([])
+    const [networks, setNetworks] = useState<NetworkAttributes[]>([])
     const [loading, setLoading] = useState(false)
     const [networkName, setNetworkName] = useState("")
     const [networkError, setNetworkError] = useState("")
@@ -46,7 +46,7 @@ function Dashboard() {
         setCreatingNetwork(true)
         try {
             const created = await createNetwork({ name: networkName })
-            setNetworks(prev => [...prev, created])
+            setNetworks(prev => [...prev, created.attributes])
             networkDialog.current?.close()
         }
         catch(err) {
@@ -81,21 +81,21 @@ function Dashboard() {
                 </thead>
                 <tbody>
                     {containers.map((container) => (
-                        <tr key={container.id}>
+                        <tr key={container["Id"]}>
                             <td>
                                 <button
                                 className="container-button"
                                 type="button"
-                                onClick={() => navigate(`/container/${encodeURIComponent(container.id)}`)}>
-                                    {container.attributes["Name"]}
+                                onClick={() => navigate(`/container/${encodeURIComponent(container["Name"])}`)}>
+                                    {container["Name"]}
                                 </button>
                             </td>
-                            <td>{container.attributes["State"]["Status"]}</td>
+                            <td>{container["State"]["Status"]}</td>
                             <td>{(() => {
-                                const running = container.attributes["State"]["Running"] === true;
-                                const ports = container.attributes["HostConfig"]["PortBindings"];
+                                const running = container["State"]["Running"] === true;
+                                const ports = container["HostConfig"]["PortBindings"];
                                 const firstKey = Object.keys(ports ?? {})[0];
-                                const port = firstKey ? ports[firstKey][0]["HostPort"] : "";
+                                const port = ports?.[firstKey]?.[0]?.["HostPort"] ?? "";
                                 if (!running || port === "") return "";
                                 const url = `http://${IP_ADDRESS}:${port}`;
                                 return <a href={url} target="_blank" rel="noreferrer">URL</a>;
@@ -116,17 +116,17 @@ function Dashboard() {
                 </thead>
                 <tbody>
                     {networks.map((network) => (
-                        <tr key={network.id}>
+                        <tr key={network["name"]}>
                             <td>
                                 <button
                                 className="container-button"
                                 type="button"
-                                onClick={() => navigate(`/network/${encodeURIComponent(network.id)}`)}>
-                                    {network.attributes["name"]}
+                                onClick={() => navigate(`/network/${encodeURIComponent(network["name"])}`)}>
+                                    {network["name"]}
                                 </button>
                             </td>
-                            <td>{network.attributes["subnets"]?.[0]?.["gateway"]}</td>
-                            <td>{network.attributes["subnets"]?.[0]?.["subnet"]}</td>
+                            <td>{network["subnets"]?.[0]?.["gateway"]}</td>
+                            <td>{network["subnets"]?.[0]?.["subnet"]}</td>
                         </tr>
                     ))}
                 </tbody>

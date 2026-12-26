@@ -8,7 +8,7 @@ const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
 type Tab = "overview" | "logs";
 
 function Container() {
-    const { id } = useParams();
+    const { name = "" } = useParams();
     const [user, setUser] = useState<UserResponse | null>(null);
     const [container, setContainer] = useState<ContainerResponse | null>(null);
     const [running, setRunning] = useState(false)
@@ -32,20 +32,20 @@ function Container() {
 
     function applyContainer(c: ContainerResponse) {
         setContainer(c);
-        setRunning(c.attributes["State"]["Running"] === true);
-        const ports = c.attributes["HostConfig"]["PortBindings"];
+        setRunning(c["State"]["Running"] === true);
+        const ports = c["HostConfig"]["PortBindings"];
         const firstKey = Object.keys(ports ?? {})[0];
-        setPort(firstKey ? ports[firstKey][0]["HostPort"] : "");
+        setPort(ports?.[firstKey]?.[0]?.["HostPort"] ?? "");
     }
 
     useEffect(() => {
-        if (!id) return;
+        if (!name) return;
         setLoading(true);
-        getContainer(Number(id))
+        getContainer(name)
             .then(applyContainer)
             .catch((e) => setError(e.message))
             .finally(() => setLoading(false));
-    }, [id]);
+    }, [name]);
 
     useEffect(() => {
         if (activeTab === "logs" && lastFetched === null) {
@@ -58,11 +58,11 @@ function Container() {
         setLogsError("");
         try {
             if (lastFetched === null) {
-                const lines = await getContainerLogs(Number(id));
+                const lines = await getContainerLogs(name);
                 setLogs(lines);
                 setLastFetched(Math.floor(Date.now() / 1000));
             } else {
-                const lines = await getContainerLogs(Number(id), lastFetched);
+                const lines = await getContainerLogs(name, lastFetched);
                 setLogs(prev => [...prev, ...lines]);
                 setLastFetched(Math.floor(Date.now() / 1000));
             }
@@ -77,7 +77,7 @@ function Container() {
         setLoading(true);
         setError("");
         try {
-            const updated = await startContainer(Number(id));
+            const updated = await startContainer(name);
             applyContainer(updated);
         } catch (e: any) {
             setError(e.message);
@@ -90,7 +90,7 @@ function Container() {
         setLoading(true);
         setError("");
         try {
-            const updated = await stopContainer(Number(id));
+            const updated = await stopContainer(name);
             applyContainer(updated);
         } catch (e: any) {
             setError(e.message);
@@ -103,7 +103,7 @@ function Container() {
         setLoading(true);
         setError("");
         try {
-            await deleteContainer(Number(id));
+            await deleteContainer(name);
             navigate('/dashboard');
         } catch (e: any) {
             setError(e.message);
@@ -123,13 +123,7 @@ function Container() {
                     <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
                     <button className="action-button" onClick={async () => { await logout(); navigate('/login'); }}>Log out</button>
                 </nav>
-                {error && <p>{error}</p>}
-                <p>This container no longer exists on the Podman service. Would you like to delete it?</p>
-                <div className="container-header">
-                    <div className="container-buttons">
-                        <button type="button" disabled={loading} onClick={() => handleDelete()}>Delete</button>
-                    </div>
-                </div>
+                <p>{error || "This container does not exist."}</p>
             </main>
         );
     }
@@ -139,11 +133,11 @@ function Container() {
             <nav className="navbar">
                 <span>{user.username}</span>
                 <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
-                <button className="navbar-path" onClick={() => navigate(`/container/${id}`)}>{container.attributes["Name"]}</button>
+                <button className="navbar-path" onClick={() => navigate(`/container/${encodeURIComponent(name)}`)}>{container["Name"]}</button>
                 <button className="action-button" onClick={async () => {await logout(); navigate('/login')}}>Log out</button>
             </nav>
             <div className="container-header">
-                <h1>{container.attributes["Name"]}</h1>
+                <h1>{container["Name"]}</h1>
                 <div className="container-buttons">
                     {activeTab === "overview" && (<>
                         <button type="button" disabled={loading || running} onClick={() => handleStart()}>Start</button>
@@ -168,11 +162,11 @@ function Container() {
                             <tbody>
                                 <tr>
                                     <th>Status</th>
-                                    <td>{container.attributes["State"]["Status"]}</td>
+                                    <td>{container["State"]["Status"]}</td>
                                 </tr>
                                 <tr>
                                     <th>Image</th>
-                                    <td>{container.attributes["ImageName"]}</td>
+                                    <td>{container["ImageName"]}</td>
                                 </tr>
                                 <tr>
                                     <th>Link</th>

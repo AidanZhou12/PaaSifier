@@ -59,17 +59,19 @@ Staging and production servers run the backend as the `psfr-backend` systemd ser
 ### `import backend.models` must stay in `alembic/env.py`
 The `# noqa: F401` import of `models` in [`env.py`](backend/alembic/env.py) is load-bearing — it registers all ORM models on `Base.metadata` for autogenerate to work. Do not remove it.
 
-### After mutating a JSONB column, call `flag_modified()`
-SQLAlchemy cannot detect in-place mutations to `JSONB` dicts. All container attribute updates must call `flag_modified(container, "attributes")` before `db.commit()` — see [`containers.py`](backend/src/backend/routers/containers.py).
-
 ### Auth: access token is in-memory only (not persisted)
 The access token is stored in a module-level variable in [`client/src/api/users.ts`](client/src/api/users.ts). It is lost on page refresh; the client auto-refreshes via the HttpOnly `refresh_token` cookie. All authenticated API calls go through the `request()` helper which handles 401 → refresh → retry automatically.
 
 ### Refresh token uses token-family rotation with reuse detection
 Reusing a refresh token outside the 10-second grace window revokes the **entire family** (theft signal). Logic lives in [`auth.py`](backend/src/backend/auth.py).
 
-### Container attributes are raw Podman `attrs` stored as JSONB
-The `Container.attributes` column stores the full Podman container inspect dict. Consumers access nested keys directly: `attributes["Id"]`, `attributes["State"]["Status"]`, `attributes["HostConfig"]["PortBindings"]`.
+### Containers and networks live only in Podman — ownership is the `user` label
+There are no `Container` or `Network` tables; the database holds only `User` and `RefreshToken`. Podman is the single source of truth.
+- Resources are created with `labels={"user": str(user.id)}` (label values must be strings). Labels cannot be changed after creation, and a resource without the label is invisible to every user. A container's label is at `attrs["Config"]["Labels"]`; a network's is at `attrs["labels"]`.
+- URLs identify containers and networks by Podman **name** (`/containers/{name}/start`, `/networks/{name}`), not by a database id. The client routes are `/container/:name` and `/network/:name`. The name `create` (any case) is rejected by `PodmanName` in [`schemas.py`](backend/src/backend/schemas.py) and by `CONTAINER_NAME_PATTERN` in the client, because `/container/create` is the new-container page and React Router matches case-insensitively.
+- `OwnedContainer` ([`containers.py`](backend/src/backend/routers/containers.py)) and `OwnedNetwork` ([`networks.py`](backend/src/backend/routers/networks.py)) are `yield` dependencies: they fetch the resource, check the label, and keep the `PodmanClient` open for the whole request. A missing resource and one owned by someone else both return the same 404, so other users' names are not revealed.
+- List routes filter on the Podman side: `client.containers.list(all=True, sparse=False, filters={"label": f"user={user.id}"})`. A network's containers add `"network": name`. `sparse=False` makes the SDK inspect each container so list items have the same shape as the get-one route (`State` is a dict, `HostConfig` is present). The `network` filter is not in the `podman-py` docstring but is documented for `podman ps`.
+- Routes return raw Podman `attrs` dicts (`response_model=dict` / `list[dict]`). The exceptions are the get-one and create network routes, which return `NetworkResponse` (`attributes` + `containers`). Consumers read nested keys directly, e.g. `["Id"]`, `["State"]["Status"]`, `["HostConfig"]["PortBindings"]`.
 
 ## Code Style
 
