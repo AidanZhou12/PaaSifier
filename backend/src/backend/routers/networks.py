@@ -32,7 +32,7 @@ OwnedNetwork = Annotated[Network, Depends(get_owned_network)]
 
 @router.get(
     "",
-    response_model=list[NetworkResponse],
+    response_model=list[dict],
     status_code=status.HTTP_200_OK,
     summary="Get your networks",
     description="Finds and returns all networks owned by the authenticated user. Requires a valid Bearer token."
@@ -41,7 +41,7 @@ def get_networks(user: Annotated[models.User, Depends(get_current_user)]):
     try:
         with PodmanClient.from_env() as client:
             networks = client.networks.list(filters={"label": f"user={user.id}"})
-            return [NetworkResponse(attributes=network.attrs, containers=[]) for network in networks]
+            return [network.attrs for network in networks]
     except APIError as e:
         raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 
