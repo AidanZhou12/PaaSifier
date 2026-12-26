@@ -8,3 +8,16 @@ from podman.domain.volumes import Volume
 from podman.errors.exceptions import APIError, ImageNotFound, NotFound
 
 router = APIRouter()
+
+@router.post(
+    "",
+    response_model=dict,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a named volume",
+    description="Verifies the given volume name is valid and available and creates a named volume belonging to the user. Requires a valid Bearer token."
+)
+def create_volume(
+    vol: VolumeCreate,
+    user: Annotated[models.User, Depends(get_current_user)],
+):
+    
