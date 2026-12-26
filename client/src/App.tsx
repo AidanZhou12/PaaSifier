@@ -16,8 +16,8 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/container/create" element={<Create />} />
-      <Route path="/container/:id" element={<Container />} />
-      <Route path="/network/:id" element={<Network />} />
+      <Route path="/container/:name" element={<Container />} />
+      <Route path="/network/:name" element={<Network />} />
     </Routes>
     </>
   )

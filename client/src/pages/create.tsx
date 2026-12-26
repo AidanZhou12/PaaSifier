@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { CONTAINER_NAME_PATTERN } from '../api/containers'
 import { createContainer } from '../api/containers'
-import { getNetworks, type NetworkResponse } from '../api/networks'
+import { getNetworks, type NetworkAttributes } from '../api/networks'
 import { ApiError } from '../api/users'
 
 function Create() {
@@ -11,8 +11,8 @@ function Create() {
     const [image, setImage] = useState("")
     const [port, setPort] = useState("")
     const [envRows, setEnvRows] = useState<{ key: string; value: string }[]>([])
-    const [networks, setNetworks] = useState<NetworkResponse[]>([])
-    const [selectedNetworks, setSelectedNetworks] = useState<number[]>([])
+    const [networks, setNetworks] = useState<NetworkAttributes[]>([])
+    const [selectedNetworks, setSelectedNetworks] = useState<string[]>([])
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
     const networkSelect = useRef<HTMLDetailsElement>(null)
@@ -34,8 +34,8 @@ function Create() {
         return () => document.removeEventListener("click", closeOnOutsideClick)
     }, [])
 
-    function toggleNetwork(id: number) {
-        setSelectedNetworks(ids => ids.includes(id) ? ids.filter(i => i !== id) : [...ids, id])
+    function toggleNetwork(networkName: string) {
+        setSelectedNetworks(names => names.includes(networkName) ? names.filter(n => n !== networkName) : [...names, networkName])
     }
 
     function addEnvRow() {
@@ -89,19 +89,19 @@ function Create() {
                         <summary>
                             {selectedNetworks.length === 0
                                 ? "Select networks"
-                                : networks.filter(n => selectedNetworks.includes(n.id)).map(n => n.attributes["name"]).join(", ")}
+                                : selectedNetworks.join(", ")}
                         </summary>
                         <div className="network-options">
                             {networks.length === 0 && <span>No networks</span>}
                             {networks.map((network) => (
-                                <label key={network.id}>
+                                <label key={network["name"]}>
                                     <input
                                         type="checkbox"
-                                        checked={selectedNetworks.includes(network.id)}
-                                        onChange={() => toggleNetwork(network.id)}
+                                        checked={selectedNetworks.includes(network["name"])}
+                                        onChange={() => toggleNetwork(network["name"])}
                                         disabled={loading}
                                     />
-                                    {network.attributes["name"]}
+                                    {network["name"]}
                                 </label>
                             ))}
                         </div>
