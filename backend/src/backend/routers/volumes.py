@@ -21,7 +21,7 @@ def create_volume(
     user: Annotated[models.User, Depends(get_current_user)],
 ):
     try:
-        with PodmanClient_from_env() as client:
+        with PodmanClient.from_env() as client:
             if client.volumes.exists(vol.name):
                 raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That name is taken")
             

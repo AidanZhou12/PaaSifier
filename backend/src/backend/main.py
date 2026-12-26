@@ -2,7 +2,7 @@ import os
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from backend.routers import users, containers, networks
+from backend.routers import users, containers, networks, volumes
 
 load_dotenv()
 
