@@ -1,0 +1,8 @@
+$kind: http-request
+id: a23569056acbdda08cfec6db
+name: Get Volumes
+method: GET
+url: '{{base_url}}/volumes'
+headers:
+  - key: Content-Type
+    value: application/json
