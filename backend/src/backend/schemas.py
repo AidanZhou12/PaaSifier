@@ -27,7 +27,6 @@ class TokenResponse(BaseModel):
     user: UserResponse
 
 def reject_reserved_name(name: str) -> str:
-    # "create" collides with the client's /container/create route (React Router matches case-insensitively)
     if name.lower() == "create":
         raise ValueError('The name "create" is reserved')
     return name
@@ -43,7 +42,7 @@ class ContainerBase(BaseModel):
 
 class VolumeMount(BaseModel):
     volume: PodmanName
-    mount_path: Annotated[str, Field(pattern=r"^/")]
+    path: Annotated[str, Field(pattern=r"^/")]
     mode: Literal["rw", "ro"] = "rw"
 
 class ContainerCreate(ContainerBase):

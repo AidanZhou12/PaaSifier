@@ -58,17 +58,28 @@ def create_container(
             raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 
         try:
+            for mount in cont.volumes:
+                if (client.volumes.get(mount.volume).attrs.get("Labels") or {}).get("user") != owner:
+                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or more volumes do not exist")
+        except NotFound:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or more volumes do not exist")
+        except APIError as e:
+            raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+        try:
             client.images.pull(cont.image)
             ports = {f"{cont.port}/tcp": None} if cont.port else {}
             network_args = {
                 "network_mode": "bridge",
                 "networks": {name: {} for name in network_names},
             } if network_names else {}
+            volume_args = {mount.volume: {"bind": mount.path, "mode": mount.mode} for mount in cont.volumes}
             container = client.containers.create(
                 image=cont.image,
                 name=cont.name,
                 environment=cont.envs,
                 ports=ports,
+                volumes=volume_args,
                 labels={"user": owner},
                 **network_args,
             )
