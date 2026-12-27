@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Annotated
+from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 AlphanumericUsername = Annotated[
@@ -41,12 +41,18 @@ PodmanName = Annotated[
 class ContainerBase(BaseModel):
     pass
 
+class VolumeMount(BaseModel):
+    volume: PodmanName
+    mount_path: Annotated[str, Field(pattern=r"^/")]
+    mode: Literal["rw", "ro"] = "rw"
+
 class ContainerCreate(ContainerBase):
     name: PodmanName
     image: str
     envs: dict | None = None
     port: Annotated[int, Field(ge=1, le=65535)] | None = None
     networks: list[PodmanName] = []
+    volumes: list[VolumeMount] = []
 
 class NetworkBase(BaseModel):
     pass
