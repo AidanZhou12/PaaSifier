@@ -59,7 +59,7 @@
 }
 
 .form-field {
-    width: 20rem;
+    width: var(--form-width, 20rem);
 }
 
 .form-field label {
@@ -69,13 +69,14 @@
     text-align: left;
 }
 
-.form-field input {
-    width: 20rem;
+.form-field input,
+.form-field select {
+    width: var(--form-width, 20rem);
 }
 
 .network-select {
     position: relative;
-    width: 20rem;
+    width: var(--form-width, 20rem);
     text-align: left;
 }
 
@@ -123,6 +124,14 @@
     align-items: center;
     margin: 25vh auto 0;
     gap: 1rem;
+}
+
+.create-page-title {
+    text-align: center;
+}
+
+.create-page-form {
+    --form-width: 45rem;
 }
 
 .network-dialog {
@@ -178,6 +187,28 @@
     padding: 0;
 }
 
+.volume-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.volume-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem;
+}
+
+.volume-delete-button {
+    background-color: red;
+    color: white;
+    border: none;
+    border-radius: 0;
+    padding: 0.35rem 0.75rem;
+    cursor: pointer;
+}
+
 .create-container-button {
     width: 100%;
     text-align: left;
@@ -190,7 +221,7 @@
 .create-container-buttons {
     display: flex;
     justify-content: space-between;
-    width: 20rem;
+    width: var(--form-width, 20rem);
 }
 
 .create-container-buttons button {
@@ -290,7 +321,7 @@ main h1 {
     display: flex;
     gap: 0.5rem;
     margin-bottom: 0.5rem;
-    width: 20rem;
+    width: var(--form-width, 20rem);
 }
 
 .env-row input {
@@ -298,9 +329,19 @@ main h1 {
     width: auto;
 }
 
+.env-row span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.env-row span:nth-child(2) {
+    flex: 1;
+    text-align: right;
+}
+
 .env-remove {
     background: none;
-    border: 1px solid black;
+    border: none;
     cursor: pointer;
     padding: 0 0.5rem;
     line-height: 1;

@@ -1,0 +1,8 @@
+$kind: http-request
+id: 89411793cf91deab67e3861d
+name: Create Volume
+method: POST
+url: '{{base_url}}/volumes'
+body:
+  type: json
+  content: '{"name": "testvolume"}'

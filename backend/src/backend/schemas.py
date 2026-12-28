@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import Annotated
+from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 AlphanumericUsername = Annotated[
@@ -27,7 +27,6 @@ class TokenResponse(BaseModel):
     user: UserResponse
 
 def reject_reserved_name(name: str) -> str:
-    # "create" collides with the client's /container/create route (React Router matches case-insensitively)
     if name.lower() == "create":
         raise ValueError('The name "create" is reserved')
     return name
@@ -41,12 +40,18 @@ PodmanName = Annotated[
 class ContainerBase(BaseModel):
     pass
 
+class VolumeMount(BaseModel):
+    volume: PodmanName
+    path: Annotated[str, Field(pattern=r"^/")]
+    mode: Literal["rw", "ro"] = "rw"
+
 class ContainerCreate(ContainerBase):
     name: PodmanName
     image: str
     envs: dict | None = None
     port: Annotated[int, Field(ge=1, le=65535)] | None = None
     networks: list[PodmanName] = []
+    volumes: list[VolumeMount] = []
 
 class NetworkBase(BaseModel):
     pass
@@ -57,3 +62,9 @@ class NetworkCreate(NetworkBase):
 class NetworkResponse(NetworkBase):
     attributes: dict
     containers: list[dict]
+
+class VolumeBase(BaseModel):
+    pass
+
+class VolumeCreate(VolumeBase):
+    name: PodmanName

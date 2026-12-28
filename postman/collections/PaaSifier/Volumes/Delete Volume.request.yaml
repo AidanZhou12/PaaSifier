@@ -1,0 +1,8 @@
+$kind: http-request
+id: 2fe8c7913f87355bdfde2d44
+name: Delete Volume
+method: DELETE
+url: '{{base_url}}/volumes/testvolume/remove'
+headers:
+  - key: Content-Type
+    value: application/json

@@ -3,6 +3,7 @@ import { ApiError, getCurrentUser, logout, type UserResponse } from '../api/user
 import { getContainers, CONTAINER_NAME_PATTERN } from '../api/containers'
 import { type ContainerResponse } from '../api/containers'
 import { createNetwork, getNetworks, type NetworkAttributes } from '../api/networks'
+import { createVolume, deleteVolume, getVolumes, type VolumeAttributes } from '../api/volumes'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
@@ -11,6 +12,12 @@ function Dashboard() {
     const [user, setUser] = useState<UserResponse | null>(null);
     const [containers, setContainers] = useState<ContainerResponse[]>([])
     const [networks, setNetworks] = useState<NetworkAttributes[]>([])
+    const [volumes, setVolumes] = useState<VolumeAttributes[]>([])
+    const [volumeError, setVolumeError] = useState("")
+    const [volumeName, setVolumeName] = useState("")
+    const [createVolumeError, setCreateVolumeError] = useState("")
+    const [creatingVolume, setCreatingVolume] = useState(false)
+    const volumeDialog = useRef<HTMLDialogElement>(null)
     const [loading, setLoading] = useState(false)
     const [networkName, setNetworkName] = useState("")
     const [networkError, setNetworkError] = useState("")
@@ -32,8 +39,43 @@ function Dashboard() {
         .then(setContainers)
         getNetworks()
         .then(setNetworks)
+        getVolumes()
+        .then(setVolumes)
         setLoading(false)
     }, [])
+
+    async function handleDeleteVolume(name: string): Promise<void> {
+        setVolumeError("")
+        try {
+            await deleteVolume(name)
+            setVolumes(prev => prev.filter(volume => volume["Name"] !== name))
+        }
+        catch(err) {
+            setVolumeError(err instanceof ApiError ? err.message : "Something went wrong")
+        }
+    }
+
+    function openVolumeDialog() {
+        setVolumeName("")
+        setCreateVolumeError("")
+        volumeDialog.current?.showModal()
+    }
+
+    async function handleCreateVolume(e: React.SubmitEvent<HTMLFormElement>) : Promise<void> {
+        e.preventDefault()
+        setCreatingVolume(true)
+        try {
+            const created = await createVolume({ name: volumeName })
+            setVolumes(prev => [...prev, created])
+            volumeDialog.current?.close()
+        }
+        catch(err) {
+            setCreateVolumeError(err instanceof ApiError ? err.message : "Something went wrong")
+        }
+        finally {
+            setCreatingVolume(false)
+        }
+    }
 
     function openNetworkDialog() {
         setNetworkName("")
@@ -132,6 +174,40 @@ function Dashboard() {
                 </tbody>
             </table>
             <button className="create-container-button" type="button" onClick={openNetworkDialog}>+ New</button>
+            <h2>Volumes</h2>
+            <ul className="volume-list">
+                {volumes.map((volume) => (
+                    <li className="volume-row" key={volume["Name"]}>
+                        <span>{volume["Name"]}</span>
+                        <button className="volume-delete-button" type="button" onClick={() => handleDeleteVolume(volume["Name"])}>Delete</button>
+                    </li>
+                ))}
+            </ul>
+            {volumeError && <p className="error">{volumeError}</p>}
+            <button className="create-container-button" type="button" onClick={openVolumeDialog}>+ New</button>
+            <dialog className="network-dialog" ref={volumeDialog}>
+                <form className="create-container-form" onSubmit={handleCreateVolume}>
+                    <h2>New Volume</h2>
+                    <div className="form-field">
+                        <label>
+                            Name
+                            <input
+                                type="text"
+                                value={volumeName}
+                                onChange={(e) => setVolumeName(e.target.value)}
+                                disabled={creatingVolume}
+                                pattern={CONTAINER_NAME_PATTERN.source}
+                                required
+                            />
+                        </label>
+                    </div>
+                    <div className="create-container-buttons">
+                        <button type="button" disabled={creatingVolume} onClick={() => volumeDialog.current?.close()}>Cancel</button>
+                        <button type="submit" disabled={creatingVolume}>Create</button>
+                    </div>
+                    {createVolumeError && <p className="error">{createVolumeError}</p>}
+                </form>
+            </dialog>
             <dialog className="network-dialog" ref={networkDialog}>
                 <form className="create-container-form" onSubmit={handleCreateNetwork}>
                     <h2>New Network</h2>

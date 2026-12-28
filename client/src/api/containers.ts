@@ -11,12 +11,19 @@ export function validateContainerName(name: string): string | null {
     return null;
 }
 
+export interface VolumeMount {
+    volume: string;
+    path: string;
+    mode: "rw" | "ro";
+}
+
 export interface ContainerCreate {
     name: string;
     image: string;
     envs: Record<string, string>;
     port?: number;
     networks?: string[];
+    volumes?: VolumeMount[];
 }
 
 // The raw Podman inspect dict, limited to the fields the UI reads
