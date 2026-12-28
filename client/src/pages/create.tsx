@@ -122,8 +122,8 @@ function Create() {
 
     return (
         <main>
-            <h1>New Container</h1>
-            <form className="create-container-form" onSubmit={handleSubmit}>
+            <h1 className="create-page-title">New Container</h1>
+            <form className="create-container-form create-page-form" onSubmit={handleSubmit}>
                 <div className="form-field">
                     <label>
                         Name
@@ -164,8 +164,8 @@ function Create() {
                     <span className="env-label">Volume Mounts</span>
                     {mounts.map((mount, i) => (
                         <div key={i} className="env-row">
-                            <input type="text" value={mount.volume} readOnly disabled={loading} />
-                            <input type="text" value={mount.path} readOnly disabled={loading} />
+                            <span>{mount.volume}</span>
+                            <span>{mount.path}</span>
                             <button type="button" className="env-remove" onClick={() => removeMount(i)} disabled={loading}>×</button>
                         </div>
                     ))}
@@ -190,8 +190,8 @@ function Create() {
                     <span className="env-label">Environment Variables</span>
                     {envRows.map((row, i) => (
                         <div key={i} className="env-row">
-                            <input type="text" value={row.key} readOnly disabled={loading} />
-                            <input type="text" value={row.value} readOnly disabled={loading} />
+                            <span>{row.key}</span>
+                            <span>{row.value}</span>
                             <button type="button" className="env-remove" onClick={() => removeEnvRow(i)} disabled={loading}>×</button>
                         </div>
                     ))}

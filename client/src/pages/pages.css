@@ -59,7 +59,7 @@
 }
 
 .form-field {
-    width: 20rem;
+    width: var(--form-width, 20rem);
 }
 
 .form-field label {
@@ -71,12 +71,12 @@
 
 .form-field input,
 .form-field select {
-    width: 20rem;
+    width: var(--form-width, 20rem);
 }
 
 .network-select {
     position: relative;
-    width: 20rem;
+    width: var(--form-width, 20rem);
     text-align: left;
 }
 
@@ -124,6 +124,14 @@
     align-items: center;
     margin: 25vh auto 0;
     gap: 1rem;
+}
+
+.create-page-title {
+    text-align: center;
+}
+
+.create-page-form {
+    --form-width: 45rem;
 }
 
 .network-dialog {
@@ -213,7 +221,7 @@
 .create-container-buttons {
     display: flex;
     justify-content: space-between;
-    width: 20rem;
+    width: var(--form-width, 20rem);
 }
 
 .create-container-buttons button {
@@ -313,7 +321,7 @@ main h1 {
     display: flex;
     gap: 0.5rem;
     margin-bottom: 0.5rem;
-    width: 20rem;
+    width: var(--form-width, 20rem);
 }
 
 .env-row input {
@@ -321,9 +329,19 @@ main h1 {
     width: auto;
 }
 
+.env-row span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.env-row span:nth-child(2) {
+    flex: 1;
+    text-align: right;
+}
+
 .env-remove {
     background: none;
-    border: 1px solid black;
+    border: none;
     cursor: pointer;
     padding: 0 0.5rem;
     line-height: 1;
