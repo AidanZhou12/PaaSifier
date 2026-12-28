@@ -69,7 +69,8 @@
     text-align: left;
 }
 
-.form-field input {
+.form-field input,
+.form-field select {
     width: 20rem;
 }
 
@@ -176,6 +177,28 @@
     border: 1px solid white;
     cursor: pointer;
     padding: 0;
+}
+
+.volume-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.volume-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem;
+}
+
+.volume-delete-button {
+    background-color: red;
+    color: white;
+    border: none;
+    border-radius: 0;
+    padding: 0.35rem 0.75rem;
+    cursor: pointer;
 }
 
 .create-container-button {
