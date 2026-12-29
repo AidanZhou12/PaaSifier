@@ -1,0 +1,8 @@
+$kind: http-request
+id: c59dd04299c27920929a30cd
+name: Get Pod
+method: GET
+url: '{{base_url}}/pods/testpod'
+headers:
+  - key: Content-Type
+    value: application/json

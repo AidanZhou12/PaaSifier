@@ -1,0 +1,11 @@
+$kind: http-request
+id: 0abb7532562db96f7a25d5c1
+name: Create Pod
+method: POST
+url: '{{base_url}}/pods'
+body:
+  type: json
+  content: '{"name": "testpod"}'
+headers:
+  - key: Content-Type
+    value: application/json
