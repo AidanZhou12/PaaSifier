@@ -112,7 +112,7 @@ function Dashboard() {
             </nav>
             <h1>Dashboard</h1>
             {loading && <p>Loading...</p>}
-            <h2>Containers</h2>
+            <h2>Standalone Containers</h2>
             <table className="containers-table">
                 <thead>
                     <tr>
