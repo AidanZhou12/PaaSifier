@@ -1,0 +1,8 @@
+$kind: http-request
+id: c5134daa93842adc33ca3f14
+name: Start Pod
+method: POST
+url: '{{base_url}}/pods/testpod/start'
+headers:
+  - key: Content-Type
+    value: application/json

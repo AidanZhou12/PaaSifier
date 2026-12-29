@@ -1,0 +1,8 @@
+$kind: http-request
+id: d7533381e28bc40dca77af24
+name: Stop Pod
+method: POST
+url: '{{base_url}}/pods/testpod/stop'
+headers:
+  - key: Content-Type
+    value: application/json

@@ -1,0 +1,8 @@
+$kind: http-request
+id: f697006874b8829206252a5a
+name: Delete Pod
+method: DELETE
+url: '{{base_url}}/pods/testpod/remove'
+headers:
+  - key: Content-Type
+    value: application/json

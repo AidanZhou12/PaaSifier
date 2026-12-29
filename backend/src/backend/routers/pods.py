@@ -99,3 +99,45 @@ def get_pods(user: Annotated[models.User, Depends(get_current_user)]):
 )
 def get_pod(pod: OwnedPod):
     return pod.attrs
+
+@router.post(
+    "/{name}/start",
+    response_model=dict,
+    status_code=status.HTTP_200_OK,
+    summary="Start a pod",
+    description="Verifies the pod instance and starts the pod owned by the authenticated user. Requires a valid Bearer token.",
+)
+def start_pod(pod: OwnedPod):
+    try:
+        pod.start()
+        pod.reload()
+    except APIError as e:
+        raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+    return pod.attrs
+
+@router.post(
+    "/{name}/stop",
+    response_model=dict,
+    status_code=status.HTTP_200_OK,
+    summary="Stop a pod",
+    description="Verifies the pod instance and stops the pod owned by the authenticated user. Requires a valid Bearer token.",
+)
+def stop_pod(pod: OwnedPod):
+    try:
+        pod.stop()
+        pod.reload()
+    except APIError as e:
+        raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+    return pod.attrs
+
+@router.delete(
+    "/{name}/remove",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete a pod",
+    description="Finds and removes the specified pod belonging to the authenticated user, along with the containers in it. Requires a valid Bearer token."
+)
+def delete_pod(pod: OwnedPod):
+    try:
+        pod.remove(force=True)
+    except APIError as e:
+        raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
