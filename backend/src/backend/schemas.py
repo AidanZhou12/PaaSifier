@@ -68,3 +68,11 @@ class VolumeBase(BaseModel):
 
 class VolumeCreate(VolumeBase):
     name: PodmanName
+
+class PodBase(BaseMode):
+    pass
+
+class PodCreate(PodBase):
+    name: PodmanName
+    port: Annotated[int, Field(ge=1, le=65535)] | None = None
+    networks: list[PodmanName] = []
