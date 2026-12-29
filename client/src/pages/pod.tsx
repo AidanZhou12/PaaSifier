@@ -1,7 +1,7 @@
 import './pages.css'
 import { useParams, useNavigate } from 'react-router'
 import { type UserResponse, logout, getCurrentUser } from '../api/users';
-import { type PodResponse, getPod } from '../api/pods';
+import { type PodResponse, getPod, startPod, stopPod, deletePod } from '../api/pods';
 import { useState, useEffect } from 'react'
 const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
 
@@ -29,6 +29,42 @@ function Pod() {
             .catch((e) => setError(e.message))
             .finally(() => setLoading(false));
     }, [name]);
+
+    async function handleStart() {
+        setLoading(true);
+        setError("");
+        try {
+            setPod(await startPod(name));
+        } catch (e: any) {
+            setError(e.message);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function handleStop() {
+        setLoading(true);
+        setError("");
+        try {
+            setPod(await stopPod(name));
+        } catch (e: any) {
+            setError(e.message);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function handleDelete() {
+        setLoading(true);
+        setError("");
+        try {
+            await deletePod(name);
+            navigate('/dashboard');
+        } catch (e: any) {
+            setError(e.message);
+            setLoading(false);
+        }
+    }
 
     if (!user || (!pod && !error && loading)) {
         return null;
@@ -62,6 +98,11 @@ function Pod() {
             </nav>
             <div className="container-header">
                 <h1>{pod["Name"]}</h1>
+                <div className="container-buttons">
+                    <button type="button" disabled={loading || running} onClick={() => handleStart()}>Start</button>
+                    <button type="button" disabled={loading || !running} onClick={() => handleStop()}>Stop</button>
+                    <button type="button" className="delete-button" disabled={loading} onClick={() => handleDelete()}>Delete</button>
+                </div>
             </div>
             {loading && <p>Loading...</p>}
             {error && <p>{error}</p>}

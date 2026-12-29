@@ -27,3 +27,15 @@ export function getPod(name: string): Promise<PodResponse> {
 export function createPod(pod: PodCreate): Promise<PodResponse> {
     return request<PodResponse>("POST", "/pods", pod, "Failed to create pod")
 }
+
+export function startPod(name: string): Promise<PodResponse> {
+    return request<PodResponse>("POST", `/pods/${encodeURIComponent(name)}/start`, undefined, "Failed to start pod")
+}
+
+export function stopPod(name: string): Promise<PodResponse> {
+    return request<PodResponse>("POST", `/pods/${encodeURIComponent(name)}/stop`, undefined, "Failed to stop pod")
+}
+
+export function deletePod(name: string): Promise<void> {
+    return request("DELETE", `/pods/${encodeURIComponent(name)}/remove`, undefined, "Failed to delete pod")
+}
