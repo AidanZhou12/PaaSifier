@@ -1,0 +1,105 @@
+import './pages.css'
+import { useParams, useNavigate } from 'react-router'
+import { type UserResponse, logout, getCurrentUser } from '../api/users';
+import { type PodResponse, getPod } from '../api/pods';
+import { useState, useEffect } from 'react'
+const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
+
+function Pod() {
+    const { name = "" } = useParams();
+    const [user, setUser] = useState<UserResponse | null>(null);
+    const [pod, setPod] = useState<PodResponse | null>(null);
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState("")
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        getCurrentUser()
+            .then(setUser)
+            .catch(() => {
+                navigate('/login', { replace: true });
+            });
+    }, [navigate]);
+
+    useEffect(() => {
+        if (!name) return;
+        setLoading(true);
+        getPod(name)
+            .then(setPod)
+            .catch((e) => setError(e.message))
+            .finally(() => setLoading(false));
+    }, [name]);
+
+    if (!user || (!pod && !error && loading)) {
+        return null;
+    }
+
+    if (!pod) {
+        return (
+            <main>
+                <nav className="navbar">
+                    <span>{user.username}</span>
+                    <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
+                    <button className="action-button" onClick={async () => { await logout(); navigate('/login'); }}>Log out</button>
+                </nav>
+                <p>{error || "This pod does not exist."}</p>
+            </main>
+        );
+    }
+
+    const running = pod["State"] === "Running";
+    const ports = pod["InfraConfig"]["PortBindings"];
+    const firstKey = Object.keys(ports ?? {})[0];
+    const port = ports?.[firstKey]?.[0]?.["HostPort"] ?? "";
+
+    return (
+        <main>
+            <nav className="navbar">
+                <span>{user.username}</span>
+                <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
+                <button className="navbar-path" onClick={() => navigate(`/pod/${encodeURIComponent(name)}`)}>{pod["Name"]}</button>
+                <button className="action-button" onClick={async () => {await logout(); navigate('/login')}}>Log out</button>
+            </nav>
+            <div className="container-header">
+                <h1>{pod["Name"]}</h1>
+            </div>
+            {loading && <p>Loading...</p>}
+            {error && <p>{error}</p>}
+            <div className="container-body">
+                <div className="container-tab-content">
+                    <table className="container-info-table">
+                        <tbody>
+                            <tr>
+                                <th>Status</th>
+                                <td>{pod["State"]}</td>
+                            </tr>
+                            <tr>
+                                <th>Link</th>
+                                <td>{((port === "") || (!running)) ? "" : <a href={`http://${IP_ADDRESS}:${port}`} target="_blank" rel="noreferrer">{`http://${IP_ADDRESS}:${port}`}</a>}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h2>Containers</h2>
+                    <table className="containers-table network-containers-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {pod["Containers"].filter((container) => container["Id"] !== pod["InfraContainerID"]).map((container) => (
+                                <tr key={container["Id"]}>
+                                    <td>{container["Name"]}</td>
+                                    <td>{container["State"]}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    )
+}
+
+export default Pod

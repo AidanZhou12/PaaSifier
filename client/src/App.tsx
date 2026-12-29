@@ -6,6 +6,7 @@ import Dashboard from "./pages/dashboard"
 import Create from "./pages/create"
 import Container from "./pages/container"
 import Network from "./pages/network"
+import Pod from "./pages/pod"
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
       <Route path="/container/create" element={<Create />} />
       <Route path="/container/:name" element={<Container />} />
       <Route path="/network/:name" element={<Network />} />
+      <Route path="/pod/:name" element={<Pod />} />
     </Routes>
     </>
   )

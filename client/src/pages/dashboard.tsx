@@ -197,7 +197,14 @@ function Dashboard() {
                 <tbody>
                     {pods.map((pod) => (
                         <tr key={pod["Id"]}>
-                            <td>{pod["Name"]}</td>
+                            <td>
+                                <button
+                                className="container-button"
+                                type="button"
+                                onClick={() => navigate(`/pod/${encodeURIComponent(pod["Name"])}`)}>
+                                    {pod["Name"]}
+                                </button>
+                            </td>
                             <td>{pod["State"]}</td>
                             <td>{(() => {
                                 const running = pod["State"] === "Running";

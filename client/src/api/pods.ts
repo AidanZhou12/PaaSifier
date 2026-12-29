@@ -11,6 +11,7 @@ export interface PodResponse {
     Id: string;
     Name: string;
     State: string;
+    InfraContainerID: string;
     InfraConfig: { PortBindings: Record<string, { HostPort: string }[]> | null };
     Containers: { Id: string; Name: string; State: string }[];
 }
