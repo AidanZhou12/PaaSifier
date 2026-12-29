@@ -101,6 +101,23 @@ function Network() {
                             </tr>
                         </tbody>
                     </table>
+                    <h2>Pods</h2>
+                    <table className="containers-table network-containers-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {network.pods.map((pod) => (
+                                <tr key={pod["Id"]}>
+                                    <td>{pod["Name"]}</td>
+                                    <td>{pod["State"]}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                     <h2>Containers</h2>
                     <table className="containers-table network-containers-table">
                         <thead>

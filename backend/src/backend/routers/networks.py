@@ -70,7 +70,7 @@ def create_network(
         except APIError as e:
             raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 
-        return NetworkResponse(attributes=network.attrs, containers=[])
+        return NetworkResponse(attributes=network.attrs, containers=[], pods=[])
 
 @router.get(
     "/{name}",
@@ -90,10 +90,16 @@ def get_network(
                 sparse=False,
                 filters={"label": f"user={user.id}", "network": network.name},
             )
+            pods = client.pods.list(filters={"label": f"user={user.id}", "network": network.name})
+            pod_attrs = [client.pods.get(pod.id).attrs for pod in pods]
     except APIError as e:
         raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 
-    return NetworkResponse(attributes=network.attrs, containers=[container.attrs for container in containers])
+    return NetworkResponse(
+        attributes=network.attrs,
+        containers=[container.attrs for container in containers if not container.attrs.get("Pod")],
+        pods=pod_attrs,
+    )
 
 @router.delete(
     "/{name}/remove",

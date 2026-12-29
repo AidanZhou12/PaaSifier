@@ -1,5 +1,6 @@
 import { request } from './users'
 import type { ContainerResponse } from './containers'
+import type { PodResponse } from './pods'
 
 export interface NetworkCreate {
     name: string;
@@ -14,6 +15,7 @@ export interface NetworkAttributes {
 export interface NetworkResponse {
     attributes: NetworkAttributes;
     containers: ContainerResponse[];
+    pods: PodResponse[];
 }
 
 export function getNetworks(): Promise<NetworkAttributes[]> {
