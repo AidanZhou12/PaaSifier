@@ -69,7 +69,7 @@ class VolumeBase(BaseModel):
 class VolumeCreate(VolumeBase):
     name: PodmanName
 
-class PodBase(BaseMode):
+class PodBase(BaseModel):
     pass
 
 class PodCreate(PodBase):

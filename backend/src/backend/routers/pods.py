@@ -1,0 +1,101 @@
+from fastapi import Depends, APIRouter, status, HTTPException
+from backend import models
+from typing import Annotated, Iterator
+from backend.schemas import PodCreate
+from backend.auth import get_current_user
+from podman import PodmanClient
+from podman.domain.pods import Pod
+from podman.errors.exceptions import APIError, NotFound
+
+router = APIRouter()
+
+
+def get_owned_pod(
+    name: str,
+    user: Annotated[models.User, Depends(get_current_user)],
+) -> Iterator[Pod]:
+    with PodmanClient.from_env() as client:
+        try:
+            pod = client.pods.get(name)
+        except NotFound:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That pod does not exist")
+        except APIError as e:
+            raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+        labels = pod.attrs.get("Labels") or {}
+        if labels.get("user") != str(user.id):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That pod does not exist")
+
+        yield pod
+
+OwnedPod = Annotated[Pod, Depends(get_owned_pod)]
+
+@router.post(
+    "",
+    response_model=dict,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a pod",
+    description="Creates a new named pod owned by the authenticated user. Requires a valid Bearer token.",
+)
+def create_pod(
+    pod: PodCreate,
+    user: Annotated[models.User, Depends(get_current_user)],
+):
+    owner = str(user.id)
+    network_names = set(pod.networks)
+
+    with PodmanClient.from_env() as client:
+        if client.pods.exists(pod.name):
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That name is taken")
+
+        try:
+            for name in network_names:
+                if (client.networks.get(name).attrs.get("labels") or {}).get("user") != owner:
+                    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or more networks do not exist")
+        except NotFound:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or more networks do not exist")
+        except APIError as e:
+            raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+        port_args = {"portmappings": [{"container_port": pod.port, "host_port": 0, "protocol": "tcp"}]} if pod.port else {}
+        network_args = {
+            "netns": {"nsmode": "bridge"},
+            "networks": {name: {} for name in network_names},
+        } if network_names else {}
+
+        try:
+            created = client.pods.create(
+                name=pod.name,
+                labels={"user": owner},
+                **port_args,
+                **network_args,
+            )
+        except APIError as e:
+            raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+        return created.attrs
+
+@router.get(
+    "",
+    response_model=list[dict],
+    status_code=status.HTTP_200_OK,
+    summary="Get your pods",
+    description="Finds and returns all pods owned by the authenticated user. Requires a valid Bearer token."
+)
+def get_pods(user: Annotated[models.User, Depends(get_current_user)]):
+    try:
+        with PodmanClient.from_env() as client:
+            pods = client.pods.list(filters={"label": f"user={user.id}"})
+            return [client.pods.get(pod.id).attrs for pod in pods]
+    except APIError as e:
+        raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+@router.get(
+    "/{name}",
+    response_model=dict,
+    status_code=status.HTTP_200_OK,
+    summary="Get a pod",
+    description="Finds and returns a pod owned by the authenticated user. Requires a valid Bearer token."
+)
+def get_pod(pod: OwnedPod):
+    return pod.attrs
