@@ -99,7 +99,7 @@ def get_network(
     "/{name}/remove",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Delete a network",
-    description="Removes the specified network but keeps the containers that were on it. Requires a valid Bearer token."
+    description="Removes the specified network unless there are still containers on it. Requires a valid Bearer token."
 )
 def delete_network(network: OwnedNetwork):
     try:

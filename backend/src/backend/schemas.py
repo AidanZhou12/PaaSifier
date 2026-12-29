@@ -62,6 +62,7 @@ class NetworkCreate(NetworkBase):
 class NetworkResponse(NetworkBase):
     attributes: dict
     containers: list[dict]
+    pods: list[dict]
 
 class VolumeBase(BaseModel):
     pass
