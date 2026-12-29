@@ -3,6 +3,7 @@ import { ApiError, getCurrentUser, logout, type UserResponse } from '../api/user
 import { getContainers, CONTAINER_NAME_PATTERN } from '../api/containers'
 import { type ContainerResponse } from '../api/containers'
 import { createNetwork, getNetworks, type NetworkAttributes } from '../api/networks'
+import { createPod, getPods, type PodResponse } from '../api/pods'
 import { createVolume, deleteVolume, getVolumes, type VolumeAttributes } from '../api/volumes'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -11,6 +12,13 @@ const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
 function Dashboard() {
     const [user, setUser] = useState<UserResponse | null>(null);
     const [containers, setContainers] = useState<ContainerResponse[]>([])
+    const [pods, setPods] = useState<PodResponse[]>([])
+    const [podName, setPodName] = useState("")
+    const [podPort, setPodPort] = useState("")
+    const [podNetworks, setPodNetworks] = useState<string[]>([])
+    const [podError, setPodError] = useState("")
+    const [creatingPod, setCreatingPod] = useState(false)
+    const podDialog = useRef<HTMLDialogElement>(null)
     const [networks, setNetworks] = useState<NetworkAttributes[]>([])
     const [volumes, setVolumes] = useState<VolumeAttributes[]>([])
     const [volumeError, setVolumeError] = useState("")
@@ -37,6 +45,8 @@ function Dashboard() {
         setLoading(true)
         getContainers()
         .then(setContainers)
+        getPods()
+        .then(setPods)
         getNetworks()
         .then(setNetworks)
         getVolumes()
@@ -74,6 +84,34 @@ function Dashboard() {
         }
         finally {
             setCreatingVolume(false)
+        }
+    }
+
+    function openPodDialog() {
+        setPodName("")
+        setPodPort("")
+        setPodNetworks([])
+        setPodError("")
+        podDialog.current?.showModal()
+    }
+
+    function togglePodNetwork(name: string) {
+        setPodNetworks(names => names.includes(name) ? names.filter(n => n !== name) : [...names, name])
+    }
+
+    async function handleCreatePod(e: React.SubmitEvent<HTMLFormElement>) : Promise<void> {
+        e.preventDefault()
+        setCreatingPod(true)
+        try {
+            const created = await createPod({ name: podName, port: podPort ? Number(podPort) : undefined, networks: podNetworks })
+            setPods(prev => [...prev, created])
+            podDialog.current?.close()
+        }
+        catch(err) {
+            setPodError(err instanceof ApiError ? err.message : "Something went wrong")
+        }
+        finally {
+            setCreatingPod(false)
         }
     }
 
@@ -122,7 +160,7 @@ function Dashboard() {
                     </tr>
                 </thead>
                 <tbody>
-                    {containers.map((container) => (
+                    {containers.filter((container) => !container["Pod"]).map((container) => (
                         <tr key={container["Id"]}>
                             <td>
                                 <button
@@ -147,6 +185,34 @@ function Dashboard() {
                 </tbody>
             </table>
             <button className="create-container-button" type="button" onClick={() => navigate("/container/create")}>+ New</button>
+            <h2>Pods</h2>
+            <table className="containers-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Status</th>
+                        <th>Link</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {pods.map((pod) => (
+                        <tr key={pod["Id"]}>
+                            <td>{pod["Name"]}</td>
+                            <td>{pod["State"]}</td>
+                            <td>{(() => {
+                                const running = pod["State"] === "Running";
+                                const ports = pod["InfraConfig"]["PortBindings"];
+                                const firstKey = Object.keys(ports ?? {})[0];
+                                const port = ports?.[firstKey]?.[0]?.["HostPort"] ?? "";
+                                if (!running || port === "") return "";
+                                const url = `http://${IP_ADDRESS}:${port}`;
+                                return <a href={url} target="_blank" rel="noreferrer">URL</a>;
+                            })()}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+            <button className="create-container-button" type="button" onClick={openPodDialog}>+ New</button>
             <h2>Networks</h2>
             <table className="containers-table">
                 <thead>
@@ -185,6 +251,68 @@ function Dashboard() {
             </ul>
             {volumeError && <p className="error">{volumeError}</p>}
             <button className="create-container-button" type="button" onClick={openVolumeDialog}>+ New</button>
+            <dialog className="network-dialog" ref={podDialog}>
+                <form className="create-container-form" onSubmit={handleCreatePod}>
+                    <h2>New Pod</h2>
+                    <div className="form-field">
+                        <label>
+                            Name
+                            <input
+                                type="text"
+                                value={podName}
+                                onChange={(e) => setPodName(e.target.value)}
+                                disabled={creatingPod}
+                                pattern={CONTAINER_NAME_PATTERN.source}
+                                required
+                            />
+                        </label>
+                    </div>
+                    <div className="form-field">
+                        <span className="env-label">Networks</span>
+                        <details className="network-select">
+                            <summary>
+                                {podNetworks.length === 0
+                                    ? "Select networks"
+                                    : podNetworks.join(", ")}
+                            </summary>
+                            <div className="network-options">
+                                {networks.length === 0 && <span>No networks</span>}
+                                {networks.map((network) => (
+                                    <label key={network["name"]}>
+                                        <input
+                                            type="checkbox"
+                                            checked={podNetworks.includes(network["name"])}
+                                            onChange={() => togglePodNetwork(network["name"])}
+                                            disabled={creatingPod}
+                                        />
+                                        {network["name"]}
+                                    </label>
+                                ))}
+                            </div>
+                        </details>
+                    </div>
+                    <div className="form-field">
+                        <label>
+                            Listening Port
+                            <input
+                                type="number"
+                                value={podPort}
+                                onChange={(e) => setPodPort(e.target.value)}
+                                disabled={creatingPod}
+                                min={1}
+                                max={65535}
+                                step={1}
+                                placeholder="Optional"
+                            />
+                        </label>
+                    </div>
+                    <div className="create-container-buttons">
+                        <button type="button" disabled={creatingPod} onClick={() => podDialog.current?.close()}>Cancel</button>
+                        <button type="submit" disabled={creatingPod}>Create</button>
+                    </div>
+                    {podError && <p className="error">{podError}</p>}
+                </form>
+            </dialog>
             <dialog className="network-dialog" ref={volumeDialog}>
                 <form className="create-container-form" onSubmit={handleCreateVolume}>
                     <h2>New Volume</h2>

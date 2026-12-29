@@ -31,6 +31,7 @@ export interface ContainerResponse {
     Id: string;
     Name: string;
     ImageName: string;
+    Pod: string;
     State: { Status: string; Running: boolean };
     HostConfig: { PortBindings: Record<string, { HostPort: string }[]> | null };
 }
