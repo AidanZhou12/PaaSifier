@@ -62,9 +62,18 @@ class NetworkCreate(NetworkBase):
 class NetworkResponse(NetworkBase):
     attributes: dict
     containers: list[dict]
+    pods: list[dict]
 
 class VolumeBase(BaseModel):
     pass
 
 class VolumeCreate(VolumeBase):
     name: PodmanName
+
+class PodBase(BaseModel):
+    pass
+
+class PodCreate(PodBase):
+    name: PodmanName
+    port: Annotated[int, Field(ge=1, le=65535)] | None = None
+    networks: list[PodmanName] = []

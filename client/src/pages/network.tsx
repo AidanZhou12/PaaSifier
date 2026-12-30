@@ -1,7 +1,7 @@
 import './pages.css'
 import { useParams, useNavigate } from 'react-router'
 import { type UserResponse, logout, getCurrentUser } from '../api/users';
-import { type NetworkResponse, getNetwork, deleteNetwork, disconnectContainer } from '../api/networks';
+import { type NetworkResponse, getNetwork, deleteNetwork, disconnectContainer, disconnectPod } from '../api/networks';
 import { useState, useEffect } from 'react'
 
 function Network() {
@@ -47,6 +47,19 @@ function Network() {
         try {
             await disconnectContainer(name, containerName);
             setNetwork(n => n && { ...n, containers: n.containers.filter(c => c["Name"] !== containerName) });
+        } catch (e: any) {
+            setError(e.message);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function handleRemovePod(podName: string) {
+        setLoading(true);
+        setError("");
+        try {
+            await disconnectPod(name, podName);
+            setNetwork(n => n && { ...n, pods: n.pods.filter(p => p["Name"] !== podName) });
         } catch (e: any) {
             setError(e.message);
         } finally {
@@ -101,6 +114,34 @@ function Network() {
                             </tr>
                         </tbody>
                     </table>
+                    <h2>Pods</h2>
+                    <table className="containers-table network-containers-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {network.pods.map((pod) => (
+                                <tr key={pod["Id"]}>
+                                    <td>
+                                        <button
+                                        className="container-button"
+                                        type="button"
+                                        onClick={() => navigate(`/pod/${encodeURIComponent(pod["Name"])}`)}>
+                                            {pod["Name"]}
+                                        </button>
+                                    </td>
+                                    <td>{pod["State"]}</td>
+                                    <td>
+                                        <button type="button" disabled={loading} onClick={() => handleRemovePod(pod["Name"])}>Remove</button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                     <h2>Containers</h2>
                     <table className="containers-table network-containers-table">
                         <thead>
@@ -113,7 +154,14 @@ function Network() {
                         <tbody>
                             {network.containers.map((container) => (
                                 <tr key={container["Id"]}>
-                                    <td>{container["Name"]}</td>
+                                    <td>
+                                        <button
+                                        className="container-button"
+                                        type="button"
+                                        onClick={() => navigate(`/container/${encodeURIComponent(container["Name"])}`)}>
+                                            {container["Name"]}
+                                        </button>
+                                    </td>
                                     <td>{container["State"]["Status"]}</td>
                                     <td>
                                         <button type="button" disabled={loading} onClick={() => handleRemove(container["Name"])}>Remove</button>

@@ -121,7 +121,7 @@ def get_containers(user: Annotated[models.User, Depends(get_current_user)]):
                 sparse=False,
                 filters={"label": f"user={user.id}"},
             )
-            return [container.attrs for container in containers]
+            return [container.attrs for container in containers if not container.attrs.get("Pod")]
     except APIError as e:
         raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
 

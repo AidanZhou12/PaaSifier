@@ -1,0 +1,11 @@
+$kind: http-request
+id: c3b9d7fd33f1586adc9efd45
+name: Create Pod Container
+method: POST
+url: '{{base_url}}/pods/testpod'
+body:
+  type: json
+  content: '{"name": "my-pod-container", "image": "docker.io/library/nginx:alpine"}'
+headers:
+  - key: Content-Type
+    value: application/json
