@@ -131,7 +131,14 @@ function Pod() {
                         <tbody>
                             {pod["Containers"].filter((container) => container["Id"] !== pod["InfraContainerID"]).map((container) => (
                                 <tr key={container["Id"]}>
-                                    <td>{container["Name"]}</td>
+                                    <td>
+                                        <button
+                                        className="container-button"
+                                        type="button"
+                                        onClick={() => navigate(`/container/${encodeURIComponent(container["Name"])}`)}>
+                                            {container["Name"]}
+                                        </button>
+                                    </td>
                                     <td>{container["State"]}</td>
                                 </tr>
                             ))}

@@ -112,7 +112,14 @@ function Network() {
                         <tbody>
                             {network.pods.map((pod) => (
                                 <tr key={pod["Id"]}>
-                                    <td>{pod["Name"]}</td>
+                                    <td>
+                                        <button
+                                        className="container-button"
+                                        type="button"
+                                        onClick={() => navigate(`/pod/${encodeURIComponent(pod["Name"])}`)}>
+                                            {pod["Name"]}
+                                        </button>
+                                    </td>
                                     <td>{pod["State"]}</td>
                                 </tr>
                             ))}
@@ -130,7 +137,14 @@ function Network() {
                         <tbody>
                             {network.containers.map((container) => (
                                 <tr key={container["Id"]}>
-                                    <td>{container["Name"]}</td>
+                                    <td>
+                                        <button
+                                        className="container-button"
+                                        type="button"
+                                        onClick={() => navigate(`/container/${encodeURIComponent(container["Name"])}`)}>
+                                            {container["Name"]}
+                                        </button>
+                                    </td>
                                     <td>{container["State"]["Status"]}</td>
                                     <td>
                                         <button type="button" disabled={loading} onClick={() => handleRemove(container["Name"])}>Remove</button>
