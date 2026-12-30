@@ -1,4 +1,5 @@
 import { request } from './users'
+import type { ContainerCreate, ContainerResponse } from './containers'
 
 export interface PodCreate {
     name: string;
@@ -38,4 +39,8 @@ export function stopPod(name: string): Promise<PodResponse> {
 
 export function deletePod(name: string): Promise<void> {
     return request("DELETE", `/pods/${encodeURIComponent(name)}/remove`, undefined, "Failed to delete pod")
+}
+
+export function createPodContainer(podName: string, container: ContainerCreate): Promise<ContainerResponse> {
+    return request<ContainerResponse>("POST", `/pods/${encodeURIComponent(podName)}`, container, "Failed to create container")
 }

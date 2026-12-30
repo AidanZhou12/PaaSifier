@@ -137,6 +137,7 @@ function Pod() {
                             ))}
                         </tbody>
                     </table>
+                    <button className="create-container-button" type="button" onClick={() => navigate(`/pod/${encodeURIComponent(name)}/new`)}>+ New</button>
                 </div>
             </div>
         </main>
