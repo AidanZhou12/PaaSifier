@@ -175,9 +175,19 @@
     text-align: right;
 }
 
+.network-containers-table {
+    table-layout: fixed;
+}
+
 .network-containers-table th:nth-child(2),
 .network-containers-table td:nth-child(2) {
     text-align: center;
+    width: 10rem;
+}
+
+.network-containers-table th:nth-child(3),
+.network-containers-table td:nth-child(3) {
+    width: 8rem;
 }
 
 .container-button {

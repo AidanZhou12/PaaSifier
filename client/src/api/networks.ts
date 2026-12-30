@@ -37,3 +37,7 @@ export function deleteNetwork(name: string): Promise<void> {
 export function disconnectContainer(networkName: string, containerName: string): Promise<void> {
     return request("POST", `/networks/${encodeURIComponent(networkName)}/disconnect/${encodeURIComponent(containerName)}`, undefined, "Failed to disconnect container")
 }
+
+export function disconnectPod(networkName: string, podName: string): Promise<void> {
+    return request("POST", `/networks/${encodeURIComponent(networkName)}/disconnect/pod/${encodeURIComponent(podName)}`, undefined, "Failed to disconnect pod")
+}
