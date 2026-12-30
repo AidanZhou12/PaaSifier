@@ -140,3 +140,32 @@ def disconnect_container(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That container does not exist")
     except APIError as e:
         raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+
+@router.post(
+    "/{name}/disconnect/pod/{pod_name}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Disconnect a pod from a network",
+    description="Force disconnects the specified pod from the specified network by disconnecting its infra container, which owns the network for every container in the pod. Both must belong to the authenticated user. Requires a valid Bearer token."
+)
+def disconnect_pod(
+    pod_name: str,
+    network: OwnedNetwork,
+    user: Annotated[models.User, Depends(get_current_user)],
+):
+    try:
+        with PodmanClient.from_env() as client:
+            pod = client.pods.get(pod_name)
+            labels = pod.attrs.get("Labels") or {}
+            if labels.get("user") != str(user.id):
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That pod does not exist")
+
+            infra = client.containers.get(pod.attrs["InfraContainerID"])
+            connected = infra.attrs.get("NetworkSettings", {}).get("Networks") or {}
+            if network.name not in connected:
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="That pod is not connected to this network")
+            network.disconnect(infra.id, force=True)
+    except NotFound:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="That pod does not exist")
+    except APIError as e:
+        raise HTTPException(status_code=e.status_code or status.HTTP_502_BAD_GATEWAY, detail=str(e))
+

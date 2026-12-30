@@ -1,0 +1,8 @@
+$kind: http-request
+id: 573c1ee013be478129b181d1
+name: Disconnect Pod
+method: POST
+url: '{{base_url}}/networks/testnetwork/disconnect/pod/testpod'
+headers:
+  - key: Content-Type
+    value: application/json
