@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router'
 import { type UserResponse, logout, getCurrentUser } from '../api/users';
 import { type ContainerResponse, getContainer, startContainer, stopContainer, deleteContainer, getContainerLogs } from '../api/containers';
 import { useState, useEffect } from 'react'
+import { useTrail } from '../useTrail'
 const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
 
 type Tab = "overview" | "logs";
@@ -21,6 +22,7 @@ function Container() {
     const [logsLoading, setLogsLoading] = useState(false)
     const [logsError, setLogsError] = useState("")
     const navigate = useNavigate();
+    const { trail, goBackTo } = useTrail({ label: name, path: `/container/${encodeURIComponent(name)}` });
 
     useEffect(() => {
         getCurrentUser()
@@ -133,6 +135,9 @@ function Container() {
             <nav className="navbar">
                 <span>{user.username}</span>
                 <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
+                {trail.map((c, i) => (
+                    <button key={c.path} className="navbar-path" onClick={() => goBackTo(i)}>{c.label}</button>
+                ))}
                 <button className="navbar-path" onClick={() => navigate(`/container/${encodeURIComponent(name)}`)}>{container["Name"]}</button>
                 <button className="action-button" onClick={async () => {await logout(); navigate('/login')}}>Log out</button>
             </nav>
