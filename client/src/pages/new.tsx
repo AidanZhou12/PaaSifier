@@ -1,6 +1,6 @@
 import './pages.css'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { CONTAINER_NAME_PATTERN, type VolumeMount } from '../api/containers'
 import { createPodContainer } from '../api/pods'
 import { getVolumes, type VolumeAttributes } from '../api/volumes'
@@ -27,6 +27,7 @@ function New() {
     const [envKey, setEnvKey] = useState("")
     const [envValue, setEnvValue] = useState("")
     const navigate = useNavigate()
+    const { state } = useLocation()
 
     useEffect(() => {
         getVolumes()
@@ -94,7 +95,7 @@ function New() {
         try {
             const envs = Object.fromEntries(envRows.map(r => [r.key, r.value]))
             await createPodContainer(podName, { name, image, envs, volumes: mounts })
-            navigate(`/pod/${encodeURIComponent(podName)}`)
+            navigate(`/pod/${encodeURIComponent(podName)}`, { state })
             setError("")
         }
         catch(err) {
@@ -144,7 +145,7 @@ function New() {
                     <button type="button" className="env-add" onClick={openEnvDialog} disabled={loading}>+ Add Variable</button>
                 </div>
                 <div className="create-container-buttons">
-                    <button type="button" disabled={loading} onClick={() => navigate(`/pod/${encodeURIComponent(podName)}`)}>Cancel</button>
+                    <button type="button" disabled={loading} onClick={() => navigate(`/pod/${encodeURIComponent(podName)}`, { state })}>Cancel</button>
                     <button type="submit" disabled={loading}>Create</button>
                 </div>
                 {error && <p className="error">{error}</p>}

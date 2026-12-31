@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router'
 import { type UserResponse, logout, getCurrentUser } from '../api/users';
 import { type PodResponse, getPod, startPod, stopPod, deletePod } from '../api/pods';
 import { useState, useEffect } from 'react'
+import { useTrail } from '../useTrail'
 const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
 
 function Pod() {
@@ -12,6 +13,7 @@ function Pod() {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
     const navigate = useNavigate();
+    const { trail, goTo, goBackTo } = useTrail({ label: name, path: `/pod/${encodeURIComponent(name)}` });
 
     useEffect(() => {
         getCurrentUser()
@@ -93,6 +95,9 @@ function Pod() {
             <nav className="navbar">
                 <span>{user.username}</span>
                 <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
+                {trail.map((c, i) => (
+                    <button key={c.path} className="navbar-path" onClick={() => goBackTo(i)}>{c.label}</button>
+                ))}
                 <button className="navbar-path" onClick={() => navigate(`/pod/${encodeURIComponent(name)}`)}>{pod["Name"]}</button>
                 <button className="action-button" onClick={async () => {await logout(); navigate('/login')}}>Log out</button>
             </nav>
@@ -135,7 +140,7 @@ function Pod() {
                                         <button
                                         className="container-button"
                                         type="button"
-                                        onClick={() => navigate(`/container/${encodeURIComponent(container["Name"])}`)}>
+                                        onClick={() => goTo({ label: container["Name"], path: `/container/${encodeURIComponent(container["Name"])}` })}>
                                             {container["Name"]}
                                         </button>
                                     </td>
@@ -144,7 +149,7 @@ function Pod() {
                             ))}
                         </tbody>
                     </table>
-                    <button className="create-container-button" type="button" onClick={() => navigate(`/pod/${encodeURIComponent(name)}/new`)}>+ New</button>
+                    <button className="create-container-button" type="button" onClick={() => navigate(`/pod/${encodeURIComponent(name)}/new`, { state: { trail } })}>+ New</button>
                 </div>
             </div>
         </main>

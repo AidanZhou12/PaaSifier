@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router'
 import { type UserResponse, logout, getCurrentUser } from '../api/users';
 import { type NetworkResponse, getNetwork, deleteNetwork, disconnectContainer, disconnectPod } from '../api/networks';
 import { useState, useEffect } from 'react'
+import { useTrail } from '../useTrail'
 
 function Network() {
     const { name = "" } = useParams();
@@ -11,6 +12,7 @@ function Network() {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
     const navigate = useNavigate();
+    const { trail, goTo, goBackTo } = useTrail({ label: name, path: `/network/${encodeURIComponent(name)}` });
 
     useEffect(() => {
         getCurrentUser()
@@ -89,6 +91,9 @@ function Network() {
             <nav className="navbar">
                 <span>{user.username}</span>
                 <button className="navbar-path" onClick={() => navigate('/dashboard')}>Dashboard</button>
+                {trail.map((c, i) => (
+                    <button key={c.path} className="navbar-path" onClick={() => goBackTo(i)}>{c.label}</button>
+                ))}
                 <button className="navbar-path" onClick={() => navigate(`/network/${encodeURIComponent(name)}`)}>{network.attributes["name"]}</button>
                 <button className="action-button" onClick={async () => {await logout(); navigate('/login')}}>Log out</button>
             </nav>
@@ -130,7 +135,7 @@ function Network() {
                                         <button
                                         className="container-button"
                                         type="button"
-                                        onClick={() => navigate(`/pod/${encodeURIComponent(pod["Name"])}`)}>
+                                        onClick={() => goTo({ label: pod["Name"], path: `/pod/${encodeURIComponent(pod["Name"])}` })}>
                                             {pod["Name"]}
                                         </button>
                                     </td>
@@ -158,7 +163,7 @@ function Network() {
                                         <button
                                         className="container-button"
                                         type="button"
-                                        onClick={() => navigate(`/container/${encodeURIComponent(container["Name"])}`)}>
+                                        onClick={() => goTo({ label: container["Name"], path: `/container/${encodeURIComponent(container["Name"])}` })}>
                                             {container["Name"]}
                                         </button>
                                     </td>
