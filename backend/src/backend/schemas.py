@@ -45,6 +45,12 @@ class VolumeMount(BaseModel):
     path: Annotated[str, Field(pattern=r"^/")]
     mode: Literal["rw", "ro"] = "rw"
 
+class HealthCheck(BaseModel):
+    command: str
+    interval: int
+    timeout: int
+    retries: int
+
 class ContainerCreate(ContainerBase):
     name: PodmanName
     image: str
@@ -52,6 +58,7 @@ class ContainerCreate(ContainerBase):
     port: Annotated[int, Field(ge=1, le=65535)] | None = None
     networks: list[PodmanName] = []
     volumes: list[VolumeMount] = []
+    healthcheck: HealthCheck
 
 class NetworkBase(BaseModel):
     pass
