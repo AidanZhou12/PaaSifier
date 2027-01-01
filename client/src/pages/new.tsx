@@ -1,7 +1,7 @@
 import './pages.css'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
-import { CONTAINER_NAME_PATTERN, type VolumeMount } from '../api/containers'
+import { CONTAINER_NAME_PATTERN, type HealthCheck, type VolumeMount } from '../api/containers'
 import { createPodContainer } from '../api/pods'
 import { getVolumes, type VolumeAttributes } from '../api/volumes'
 import { ApiError } from '../api/users'
@@ -26,6 +26,12 @@ function New() {
     const envDialog = useRef<HTMLDialogElement>(null)
     const [envKey, setEnvKey] = useState("")
     const [envValue, setEnvValue] = useState("")
+    const healthDialog = useRef<HTMLDialogElement>(null)
+    const [healthcheck, setHealthcheck] = useState<HealthCheck | null>(null)
+    const [healthCommand, setHealthCommand] = useState("")
+    const [healthInterval, setHealthInterval] = useState("")
+    const [healthTimeout, setHealthTimeout] = useState("")
+    const [healthRetries, setHealthRetries] = useState("")
     const navigate = useNavigate()
     const { state } = useLocation()
 
@@ -62,6 +68,25 @@ function New() {
         setEnvRows(rows => rows.filter((_, i) => i !== index))
     }
 
+    function openHealthDialog() {
+        setHealthCommand("")
+        setHealthInterval("")
+        setHealthTimeout("")
+        setHealthRetries("")
+        healthDialog.current?.showModal()
+    }
+
+    function handleAddHealthcheck(e: React.SubmitEvent<HTMLFormElement>) {
+        e.preventDefault()
+        setHealthcheck({
+            command: healthCommand.trim(),
+            interval: Number(healthInterval),
+            timeout: Number(healthTimeout),
+            retries: Number(healthRetries),
+        })
+        healthDialog.current?.close()
+    }
+
     function openMountDialog() {
         setMountVolume("")
         setMountPath("")
@@ -94,7 +119,7 @@ function New() {
         setLoading(true)
         try {
             const envs = Object.fromEntries(envRows.map(r => [r.key, r.value]))
-            await createPodContainer(podName, { name, image, envs, volumes: mounts })
+            await createPodContainer(podName, { name, image, envs, volumes: mounts, healthcheck: healthcheck ?? undefined })
             navigate(`/pod/${encodeURIComponent(podName)}`, { state })
             setError("")
         }
@@ -143,6 +168,17 @@ function New() {
                         </div>
                     ))}
                     <button type="button" className="env-add" onClick={openEnvDialog} disabled={loading}>+ Add Variable</button>
+                </div>
+                <div className="form-field">
+                    <span className="env-label">Healthcheck</span>
+                    {healthcheck && (
+                        <div className="env-row">
+                            <span>{healthcheck.command}</span>
+                            <span>{healthcheck.interval}s / {healthcheck.timeout}s / {healthcheck.retries}x</span>
+                            <button type="button" className="env-remove" onClick={() => setHealthcheck(null)} disabled={loading}>×</button>
+                        </div>
+                    )}
+                    {!healthcheck && <button type="button" className="env-add" onClick={openHealthDialog} disabled={loading}>+ Add Healthcheck</button>}
                 </div>
                 <div className="create-container-buttons">
                     <button type="button" disabled={loading} onClick={() => navigate(`/pod/${encodeURIComponent(podName)}`, { state })}>Cancel</button>
@@ -219,6 +255,39 @@ function New() {
                     </div>
                     <div className="create-container-buttons">
                         <button type="button" onClick={() => envDialog.current?.close()}>Cancel</button>
+                        <button type="submit">Add</button>
+                    </div>
+                </form>
+            </dialog>
+            <dialog className="network-dialog" ref={healthDialog}>
+                <form className="create-container-form" onSubmit={handleAddHealthcheck}>
+                    <h2>New Healthcheck</h2>
+                    <div className="form-field">
+                        <label>
+                            Command
+                            <input type="text" value={healthCommand} onChange={(e) => setHealthCommand(e.target.value)} pattern=".*\S.*" placeholder="curl -f http://localhost/" required />
+                        </label>
+                    </div>
+                    <div className="form-field">
+                        <label>
+                            Interval (seconds)
+                            <input type="number" value={healthInterval} onChange={(e) => setHealthInterval(e.target.value)} min={1} step={1} required />
+                        </label>
+                    </div>
+                    <div className="form-field">
+                        <label>
+                            Timeout (seconds)
+                            <input type="number" value={healthTimeout} onChange={(e) => setHealthTimeout(e.target.value)} min={1} step={1} required />
+                        </label>
+                    </div>
+                    <div className="form-field">
+                        <label>
+                            Retries
+                            <input type="number" value={healthRetries} onChange={(e) => setHealthRetries(e.target.value)} min={1} step={1} required />
+                        </label>
+                    </div>
+                    <div className="create-container-buttons">
+                        <button type="button" onClick={() => healthDialog.current?.close()}>Cancel</button>
                         <button type="submit">Add</button>
                     </div>
                 </form>

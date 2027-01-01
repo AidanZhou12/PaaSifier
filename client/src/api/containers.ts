@@ -17,6 +17,13 @@ export interface VolumeMount {
     mode: "rw" | "ro";
 }
 
+export interface HealthCheck {
+    command: string;
+    interval: number;
+    timeout: number;
+    retries: number;
+}
+
 export interface ContainerCreate {
     name: string;
     image: string;
@@ -24,6 +31,7 @@ export interface ContainerCreate {
     port?: number;
     networks?: string[];
     volumes?: VolumeMount[];
+    healthcheck?: HealthCheck;
 }
 
 // The raw Podman inspect dict, limited to the fields the UI reads
