@@ -1,7 +1,7 @@
 import './pages.css'
 import { useParams, useNavigate } from 'react-router'
 import { type UserResponse, logout, getCurrentUser } from '../api/users';
-import { type ContainerResponse, getContainer, startContainer, stopContainer, deleteContainer, getContainerLogs } from '../api/containers';
+import { type ContainerResponse, formatStatus, getContainer, startContainer, stopContainer, deleteContainer, getContainerLogs } from '../api/containers';
 import { useState, useEffect } from 'react'
 import { useTrail } from '../useTrail'
 const IP_ADDRESS = import.meta.env.VITE_IP_ADDRESS
@@ -167,7 +167,7 @@ function Container() {
                             <tbody>
                                 <tr>
                                     <th>Status</th>
-                                    <td>{container["State"]["Status"]}</td>
+                                    <td>{formatStatus(container["State"]["Status"], container["State"]["Health"]?.["Status"])}</td>
                                 </tr>
                                 <tr>
                                     <th>Image</th>
