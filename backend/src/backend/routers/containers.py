@@ -74,6 +74,12 @@ def create_container(
                 "networks": {name: {} for name in network_names},
             } if network_names else {}
             volume_args = {mount.volume: {"bind": mount.path, "mode": mount.mode} for mount in cont.volumes}
+            health_arg = {
+                "healthcheck": {
+                    "Test": ["CMD"] + [word for word in cont.healthcheck.command.split()], 
+                    "Interval": cont.healthcheck.interval * 10 ** 9, 
+                    "Timeout": cont.healthcheck.timeout * 10 ** 9, 
+                    "Retries": cont.healthcheck.retries}} if cont.healthcheck else {}
             container = client.containers.create(
                 image=cont.image,
                 name=cont.name,
@@ -82,6 +88,7 @@ def create_container(
                 volumes=volume_args,
                 labels={"user": owner},
                 **network_args,
+                **health_arg,
             )
         except ImageNotFound:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Image not found on Podman service")

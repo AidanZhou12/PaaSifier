@@ -17,6 +17,13 @@ export interface VolumeMount {
     mode: "rw" | "ro";
 }
 
+export interface HealthCheck {
+    command: string;
+    interval: number;
+    timeout: number;
+    retries: number;
+}
+
 export interface ContainerCreate {
     name: string;
     image: string;
@@ -24,6 +31,7 @@ export interface ContainerCreate {
     port?: number;
     networks?: string[];
     volumes?: VolumeMount[];
+    healthcheck?: HealthCheck;
 }
 
 // The raw Podman inspect dict, limited to the fields the UI reads
@@ -32,8 +40,13 @@ export interface ContainerResponse {
     Name: string;
     ImageName: string;
     Pod: string;
-    State: { Status: string; Running: boolean };
+    State: { Status: string; Running: boolean; Health?: { Status: string } };
     HostConfig: { PortBindings: Record<string, { HostPort: string }[]> | null };
+}
+
+// "running" or, when a healthcheck is defined, "running (healthy)"
+export function formatStatus(status: string, health?: string): string {
+    return health ? `${status} (${health})` : status
 }
 
 export function getContainers(): Promise<ContainerResponse[]> {
