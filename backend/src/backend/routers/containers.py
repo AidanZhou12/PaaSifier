@@ -74,6 +74,12 @@ def create_container(
                 "networks": {name: {} for name in network_names},
             } if network_names else {}
             volume_args = {mount.volume: {"bind": mount.path, "mode": mount.mode} for mount in cont.volumes}
+            health_arg = {
+                "healthcheck": {
+                    "Test": ["CMD"] + [word for word in cont.healthcheck.command.split()], 
+                    "Interval": cont.healthcheck.interval * 10 ** 9, 
+                    "Timeout": cont.healthcheck.timeout * 10 ** 9, 
+                    "Retries": cont.healthcheck.retries}} if cont.healthcheck else {}
             container = client.containers.create(
                 image=cont.image,
                 name=cont.name,

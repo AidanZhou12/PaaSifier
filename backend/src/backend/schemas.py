@@ -58,7 +58,7 @@ class ContainerCreate(ContainerBase):
     port: Annotated[int, Field(ge=1, le=65535)] | None = None
     networks: list[PodmanName] = []
     volumes: list[VolumeMount] = []
-    healthcheck: HealthCheck
+    healthcheck: HealthCheck | None = None
 
 class NetworkBase(BaseModel):
     pass
