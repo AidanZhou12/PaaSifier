@@ -88,6 +88,7 @@ def create_container(
                 volumes=volume_args,
                 labels={"user": owner},
                 **network_args,
+                **health_arg,
             )
         except ImageNotFound:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Image not found on Podman service")
